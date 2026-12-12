@@ -1,0 +1,136 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-display: "Cormorant Garamond", Georgia, serif;
+  --font-hand: "Caveat", cursive;
+  --font-script: "Dancing Script", cursive;
+
+  --color-ruby-50: #FFF5F6;
+  --color-ruby-100: #FFE4E8;
+  --color-ruby-200: #FECDD6;
+  --color-ruby-500: #E11D48;
+  --color-ruby-600: #C81E3D;
+  --color-ruby-700: #9F1239;
+  --color-ink-900: #2D1219;
+  --color-ink-600: #6B3A46;
+}
+
+@layer base {
+  html,
+  body {
+    overflow-x: hidden;
+    background-color: #fffdfd;
+    color: #2d1219;
+    font-family: var(--font-sans);
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-hand {
+  font-family: var(--font-hand);
+}
+
+.font-script {
+  font-family: var(--font-script);
+}
+
+/* Crisp White & Romantic Red Heart Mesh Background */
+.dreamy-bg {
+  background:
+    radial-gradient(circle at 12% 14%, rgba(254, 205, 214, 0.55) 0%, transparent 42%),
+    radial-gradient(circle at 88% 18%, rgba(255, 228, 232, 0.72) 0%, transparent 40%),
+    radial-gradient(circle at 78% 76%, rgba(254, 226, 226, 0.52) 0%, transparent 46%),
+    radial-gradient(circle at 16% 84%, rgba(255, 241, 242, 0.85) 0%, transparent 44%),
+    #fffdfd;
+}
+
+/* Subtle red-and-white gingham pattern for keepsake accents */
+.gingham-red {
+  background-color: #ffffff;
+  background-image:
+    linear-gradient(90deg, rgba(225, 29, 72, 0.12) 50%, transparent 50%),
+    linear-gradient(rgba(225, 29, 72, 0.12) 50%, transparent 50%);
+  background-size: 16px 16px;
+}
+
+/* Delicate red-and-white striped airmail / ribbon trim */
+.airmail-border {
+  background: repeating-linear-gradient(
+    -45deg,
+    #e11d48 0px,
+    #e11d48 10px,
+    #ffffff 10px,
+    #ffffff 20px,
+    #fb7185 20px,
+    #fb7185 30px,
+    #ffffff 30px,
+    #ffffff 40px
+  );
+}
+
+/* Polaroid card shadow and crisp paper feel */
+.polaroid-shadow {
+  box-shadow:
+    0 14px 30px -8px rgba(159, 18, 57, 0.13),
+    0 4px 12px -2px rgba(159, 18, 57, 0.06);
+}
+
+.polaroid-shadow-hover {
+  box-shadow:
+    0 24px 44px -10px rgba(190, 18, 60, 0.22),
+    0 8px 18px -4px rgba(225, 29, 72, 0.16);
+}
+
+/* Crisp white stationery paper with delicate rose-red ruled lines */
+.stationery-paper {
+  background-color: #ffffff;
+  background-image:
+    linear-gradient(to bottom, transparent 31px, rgba(225, 29, 72, 0.12) 32px);
+  background-size: 100% 32px;
+}
+
+/* 3D Flip Card utilities */
+.perspective-1000 {
+  perspective: 1200px;
+}
+
+.transform-style-3d {
+  transform-style: preserve-3d;
+}
+
+.backface-hidden {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.rotate-y-180 {
+  transform: rotateY(180deg);
+}
+
+/* Hide scrollbars cleanly for reels strip */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #fff5f6;
+}
+::-webkit-scrollbar-thumb {
+  background: #fda4af;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #e11d48;
+}
