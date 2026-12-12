@@ -2,26 +2,31 @@ import { useEffect, useMemo, useState } from "react";
 import { motion } from "framer-motion";
 import {
   ArrowLeft,
+  Clapperboard,
   Download,
   Eye,
   EyeOff,
+  Flower2,
   Heart,
   Lock,
   LogOut,
   MailOpen,
+  MailPlus,
   MessageSquareHeart,
   Search,
   ShieldCheck,
   Sparkles,
+  Stamp,
   Trash2,
 } from "lucide-react";
-import { ADMIN_CONFIG } from "../data/memoriesData";
+import { ADMIN_CONFIG, FEATURE_MOVIE, SITE_CONFIG } from "../data/memoriesData";
 import { clearAllActivity, loadActivity } from "../utils/activityStore";
+import { FloatingDecorations } from "./FloatingDecorations";
 
 const SESSION_AUTH_KEY = "little_world_owner_authed";
 
 function formatTimestamp(iso) {
-  if (!iso) return "Not yet";
+  if (!iso) return "Pending";
   try {
     return new Date(iso).toLocaleString(undefined, {
       month: "short",
@@ -31,6 +36,29 @@ function formatTimestamp(iso) {
     });
   } catch {
     return iso;
+  }
+}
+
+function getTargetLabel(type) {
+  switch (type) {
+    case "direct-message":
+      return "Direct Note 💌";
+    case "photo":
+      return "Photo Polaroid 📸";
+    case "reel":
+      return "Video Reel 🎬";
+    case "movie":
+      return "Feature Movie 🎥";
+    case "envelope":
+      return "Heartfelt Envelope ✉️";
+    case "reason":
+      return "Reason Card ♥";
+    case "final-letter":
+      return "Final Letter 💗";
+    case "bouquet":
+      return "Pop-Up Bouquet 💐";
+    default:
+      return type;
   }
 }
 
@@ -99,19 +127,26 @@ export function AdminDashboard({ onExit }) {
     setConfirmClear(false);
   };
 
-  const filteredReplies = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
-    if (!q) return activity.replies;
-    return activity.replies.filter(
+  const q = searchQuery.trim().toLowerCase();
+
+  const directMessages = useMemo(() => {
+    const list = activity.replies.filter((r) => r.targetType === "direct-message");
+    if (!q) return list;
+    return list.filter((r) => r.message.toLowerCase().includes(q));
+  }, [activity.replies, q]);
+
+  const itemReplies = useMemo(() => {
+    const list = activity.replies.filter((r) => r.targetType !== "direct-message");
+    if (!q) return list;
+    return list.filter(
       (r) =>
         r.message.toLowerCase().includes(q) ||
         r.targetTitle.toLowerCase().includes(q) ||
         r.targetType.toLowerCase().includes(q)
     );
-  }, [activity.replies, searchQuery]);
+  }, [activity.replies, q]);
 
   const filteredReactions = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
     if (!q) return activity.reactions;
     return activity.reactions.filter(
       (r) =>
@@ -119,17 +154,23 @@ export function AdminDashboard({ onExit }) {
         r.emoji.includes(q) ||
         r.targetType.toLowerCase().includes(q)
     );
-  }, [activity.reactions, searchQuery]);
+  }, [activity.reactions, q]);
 
+  const lovedMovie = activity.likedReels.find((r) => r.id === FEATURE_MOVIE.id);
+  const likedOnlyReels = activity.likedReels.filter(
+    (r) => r.id !== FEATURE_MOVIE.id
+  );
   const totalLikes = activity.likedPhotos.length + activity.likedReels.length;
 
   if (!isUnlocked) {
     return (
-      <div className="dreamy-bg flex min-h-screen items-center justify-center px-4 py-10">
+      <div className="dreamy-bg relative flex min-h-screen items-center justify-center overflow-hidden px-4 py-10">
+        <FloatingDecorations cursorEnabled />
+
         <motion.div
           initial={{ opacity: 0, y: 18, scale: 0.96 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
-          className="airmail-border w-full max-w-md rounded-[32px] p-[5px] shadow-2xl"
+          className="airmail-border relative z-10 w-full max-w-md rounded-[32px] p-[5px] shadow-2xl"
         >
           <div className="rounded-[27px] bg-white p-7 text-center sm:p-9">
             <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full border-2 border-red-100 bg-gradient-to-br from-red-500 to-rose-600 text-white shadow-lg shadow-red-200">
@@ -145,7 +186,7 @@ export function AdminDashboard({ onExit }) {
               {ADMIN_CONFIG.ownerLabel}
             </h1>
             <p className="mt-2 text-sm text-[#6B3A46]">
-              Enter your private passcode to view her replies, likes, and reactions.
+              Private keepsake dashboard for {SITE_CONFIG.senderName} — enter your passcode to read her notes, likes, and reactions.
             </p>
 
             <form onSubmit={handleUnlock} className="mt-6 space-y-3 text-left">
@@ -208,71 +249,75 @@ export function AdminDashboard({ onExit }) {
   }
 
   return (
-    <div className="dreamy-bg min-h-screen px-4 py-6 sm:px-6 sm:py-10">
-      <div className="mx-auto max-w-6xl space-y-6">
-        {/* Top Bar */}
-        <div className="flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-red-200 bg-white/95 p-5 shadow-md shadow-red-100/60">
-          <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-red-500 to-rose-600 text-white shadow-sm">
-              <Heart className="h-5 w-5 fill-white" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h1 className="font-display text-2xl font-semibold text-[#2D1219] sm:text-3xl">
-                  {ADMIN_CONFIG.ownerLabel}
-                </h1>
-                <span className="rounded-full border border-red-200 bg-red-50 px-2.5 py-0.5 text-[11px] font-semibold text-red-600">
-                  Private
-                </span>
+    <div className="dreamy-bg relative min-h-screen overflow-x-hidden px-4 py-6 sm:px-6 sm:py-10">
+      <FloatingDecorations cursorEnabled />
+
+      <div className="relative z-10 mx-auto max-w-6xl space-y-6">
+        {/* Top Bar with Airmail Accent */}
+        <div className="airmail-border rounded-[30px] p-[4px] shadow-lg shadow-red-100/70">
+          <div className="flex flex-wrap items-center justify-between gap-4 rounded-[26px] bg-white/95 p-5">
+            <div className="flex items-center gap-3">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-red-500 to-rose-600 text-white shadow-sm">
+                <Heart className="h-5 w-5 fill-white" />
               </div>
-              <p className="text-xs text-[#6B3A46]">
-                {ADMIN_CONFIG.webhookUrl
-                  ? "Local Browser + Cloud Webhook Sync Active"
-                  : "Local Browser Storage • Configure webhookUrl in memoriesData.js for cross-device sync"}
-              </p>
+              <div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <h1 className="font-display text-2xl font-semibold text-[#2D1219] sm:text-3xl">
+                    {ADMIN_CONFIG.ownerLabel}
+                  </h1>
+                  <span className="rounded-full border border-red-200 bg-red-50 px-2.5 py-0.5 text-[11px] font-semibold text-red-600">
+                    For {SITE_CONFIG.friendName}’s Surprise
+                  </span>
+                </div>
+                <p className="text-xs text-[#6B3A46]">
+                  {ADMIN_CONFIG.webhookUrl
+                    ? "Local Browser + Cloud Webhook Sync Active"
+                    : "Local Browser Storage • Add webhookUrl in memoriesData.js for cross-device sync"}
+                </p>
+              </div>
             </div>
-          </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={handleExport}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-red-200 bg-white px-4 py-2 text-xs font-semibold text-[#5A2935] transition hover:bg-red-50"
-            >
-              <Download className="h-3.5 w-3.5 text-red-500" />
-              <span>Export JSON</span>
-            </button>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={handleExport}
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-red-200 bg-white px-4 py-2 text-xs font-semibold text-[#5A2935] transition hover:bg-red-50"
+              >
+                <Download className="h-3.5 w-3.5 text-red-500" />
+                <span>Export JSON</span>
+              </button>
 
-            <button
-              type="button"
-              onClick={handleClear}
-              className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-4 py-2 text-xs font-semibold transition ${
-                confirmClear
-                  ? "border-red-600 bg-red-600 text-white"
-                  : "border-red-200 bg-white text-red-600 hover:bg-red-50"
-              }`}
-            >
-              <Trash2 className="h-3.5 w-3.5" />
-              <span>{confirmClear ? "Click again to reset" : "Reset"}</span>
-            </button>
+              <button
+                type="button"
+                onClick={handleClear}
+                className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-4 py-2 text-xs font-semibold transition ${
+                  confirmClear
+                    ? "border-red-600 bg-red-600 text-white"
+                    : "border-red-200 bg-white text-red-600 hover:bg-red-50"
+                }`}
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+                <span>{confirmClear ? "Click again to reset" : "Reset"}</span>
+              </button>
 
-            <button
-              type="button"
-              onClick={onExit}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-red-200 bg-red-50 px-4 py-2 text-xs font-semibold text-red-600 transition hover:bg-red-100"
-            >
-              <ArrowLeft className="h-3.5 w-3.5" />
-              <span>Back to Site</span>
-            </button>
+              <button
+                type="button"
+                onClick={onExit}
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-red-200 bg-red-50 px-4 py-2 text-xs font-semibold text-red-600 transition hover:bg-red-100"
+              >
+                <ArrowLeft className="h-3.5 w-3.5" />
+                <span>Back to Site</span>
+              </button>
 
-            <button
-              type="button"
-              onClick={handleLock}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-gradient-to-r from-red-500 to-rose-600 px-4 py-2 text-xs font-semibold text-white shadow-xs transition hover:opacity-95"
-            >
-              <LogOut className="h-3.5 w-3.5" />
-              <span>Lock</span>
-            </button>
+              <button
+                type="button"
+                onClick={handleLock}
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-gradient-to-r from-red-500 to-rose-600 px-4 py-2 text-xs font-semibold text-white shadow-xs transition hover:opacity-95"
+              >
+                <LogOut className="h-3.5 w-3.5" />
+                <span>Lock</span>
+              </button>
+            </div>
           </div>
         </div>
 
@@ -280,29 +325,29 @@ export function AdminDashboard({ onExit }) {
         <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
           {[
             {
-              label: "Replies Written",
+              label: "Notes & Replies",
               value: activity.replies.length,
               icon: MessageSquareHeart,
-              sub: "Personal notes from her",
+              sub: `${directMessages.length} direct • ${itemReplies.length} on memories`,
             },
             {
               label: "Likes & Hearts",
               value: totalLikes,
               icon: Heart,
-              sub: `${activity.likedPhotos.length} photos • ${activity.likedReels.length} reels`,
+              sub: `${activity.likedPhotos.length} photos • ${likedOnlyReels.length} reels • ${lovedMovie ? "1 movie" : "0 movie"}`,
             },
             {
               label: "Emoji Reactions",
               value: activity.reactions.length,
               icon: Sparkles,
-              sub: "Across letters & cards",
+              sub: "Across letters, bouquet & cards",
             },
             {
-              label: "Envelopes & Cards",
+              label: "Letters & Cards",
               value:
                 activity.openedLetters.length + activity.flippedReasons.length,
               icon: MailOpen,
-              sub: `${activity.openedLetters.length} letters • ${activity.flippedReasons.length} cards`,
+              sub: `${activity.openedLetters.length} envelopes • ${activity.flippedReasons.length} cards`,
             },
           ].map((stat) => {
             const Icon = stat.icon;
@@ -333,7 +378,11 @@ export function AdminDashboard({ onExit }) {
           <div className="flex flex-wrap items-center gap-1.5">
             {[
               { id: "all", label: "All Activity" },
-              { id: "replies", label: `Replies (${activity.replies.length})` },
+              {
+                id: "direct",
+                label: `Direct Notes (${directMessages.length})`,
+              },
+              { id: "replies", label: `Replies (${itemReplies.length})` },
               { id: "likes", label: `Likes (${totalLikes})` },
               {
                 id: "reactions",
@@ -361,35 +410,80 @@ export function AdminDashboard({ onExit }) {
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search replies or memories..."
+              placeholder="Search notes, replies, moods..."
               className="w-full rounded-full border border-red-200 bg-red-50/30 py-1.5 pr-4 pl-8 text-xs text-[#2D1219] outline-none focus:border-red-400 focus:bg-white"
             />
           </div>
         </div>
 
-        {/* Content Panels */}
+        {/* Main Content Grid */}
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-          {/* Left 2 cols: Replies & Reactions */}
+          {/* Left 2 Cols */}
           <div className="space-y-6 lg:col-span-2">
+            {/* Direct Postcard Messages from "Leave Me a Little Note 💌" */}
+            {(activeTab === "all" || activeTab === "direct") && (
+              <div className="airmail-border rounded-[30px] p-[4px] shadow-sm">
+                <div className="stationery-paper rounded-[26px] p-6">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <MailPlus className="h-5 w-5 text-red-500" />
+                      <h2 className="font-display text-2xl font-semibold text-[#2D1219]">
+                        Notes She Sent Straight To You 💌
+                      </h2>
+                    </div>
+                    <Stamp className="h-5 w-5 text-red-400" />
+                  </div>
+
+                  {directMessages.length === 0 ? (
+                    <p className="mt-4 rounded-2xl border border-dashed border-red-200 bg-white/85 p-5 text-center text-sm text-[#7E4855]">
+                      No direct notes yet. Messages she sends from the “Leave Me a Little Note 💌” postcard will appear here.
+                    </p>
+                  ) : (
+                    <div className="mt-4 space-y-3">
+                      {directMessages.map((msg) => (
+                        <div
+                          key={msg.id}
+                          className="rounded-2xl border-2 border-red-200 bg-white/95 p-4 shadow-xs"
+                        >
+                          <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                            <span className="rounded-full bg-red-500 px-3 py-0.5 font-semibold text-white">
+                              {getTargetLabel(msg.targetType)}
+                            </span>
+                            <span className="text-[#8C4E5B]">
+                              {formatTimestamp(msg.createdAt)}
+                            </span>
+                          </div>
+                          <p className="font-hand mt-3 text-2xl leading-snug text-[#2D1219]">
+                            “{msg.message}”
+                          </p>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {/* Replies on Photos, Reels, Movie, Envelopes, Cards & Final Letter */}
             {(activeTab === "all" || activeTab === "replies") && (
               <div className="rounded-3xl border border-red-200/80 bg-white/95 p-6 shadow-sm">
                 <h2 className="font-display text-2xl font-semibold text-[#2D1219]">
-                  Her Replies 💌
+                  Replies on Memories, Movie & Letters ✨
                 </h2>
-                {filteredReplies.length === 0 ? (
+                {itemReplies.length === 0 ? (
                   <p className="mt-3 rounded-2xl border border-dashed border-red-200 bg-red-50/30 p-5 text-center text-sm text-[#7E4855]">
-                    No written replies yet. Any note she submits inside photos, reels, envelopes, reason cards, or the final letter will appear right here!
+                    No memory replies yet. Notes left inside Polaroids, Reels, Our Movie, Envelopes, Reason Cards, or the Final Letter will appear here.
                   </p>
                 ) : (
                   <div className="mt-4 space-y-3">
-                    {filteredReplies.map((reply) => (
+                    {itemReplies.map((reply) => (
                       <div
                         key={reply.id}
                         className="rounded-2xl border border-red-100 bg-gradient-to-r from-red-50/50 to-white p-4"
                       >
                         <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                          <span className="rounded-full bg-red-100 px-2.5 py-0.5 font-semibold text-red-600 uppercase">
-                            {reply.targetType} • {reply.targetTitle}
+                          <span className="rounded-full bg-red-100 px-2.5 py-0.5 font-semibold text-red-600">
+                            {getTargetLabel(reply.targetType)} • {reply.targetTitle}
                           </span>
                           <span className="text-[#8C4E5B]">
                             {formatTimestamp(reply.createdAt)}
@@ -405,10 +499,11 @@ export function AdminDashboard({ onExit }) {
               </div>
             )}
 
+            {/* Emoji Reactions */}
             {(activeTab === "all" || activeTab === "reactions") && (
               <div className="rounded-3xl border border-red-200/80 bg-white/95 p-6 shadow-sm">
                 <h2 className="font-display text-2xl font-semibold text-[#2D1219]">
-                  Emoji Reactions ✨
+                  Emoji Reactions ♥
                 </h2>
                 {filteredReactions.length === 0 ? (
                   <p className="mt-3 rounded-2xl border border-dashed border-red-200 bg-red-50/30 p-5 text-center text-sm text-[#7E4855]">
@@ -426,7 +521,8 @@ export function AdminDashboard({ onExit }) {
                             {rx.targetTitle}
                           </div>
                           <div className="text-[11px] text-[#7E4855]">
-                            {rx.targetType} • {formatTimestamp(rx.createdAt)}
+                            {getTargetLabel(rx.targetType)} •{" "}
+                            {formatTimestamp(rx.createdAt)}
                           </div>
                         </div>
                         <span className="text-2xl">{rx.emoji}</span>
@@ -437,17 +533,40 @@ export function AdminDashboard({ onExit }) {
               </div>
             )}
 
+            {/* Liked Photos, Reels & Feature Movie */}
             {(activeTab === "all" || activeTab === "likes") && (
               <div className="rounded-3xl border border-red-200/80 bg-white/95 p-6 shadow-sm">
                 <h2 className="font-display text-2xl font-semibold text-[#2D1219]">
-                  Liked Photos & Reels ❤️
+                  Liked Photos, Reels & Movie ❤️
                 </h2>
                 {totalLikes === 0 ? (
                   <p className="mt-3 rounded-2xl border border-dashed border-red-200 bg-red-50/30 p-5 text-center text-sm text-[#7E4855]">
-                    No liked photos or reels yet.
+                    No liked photos, reels, or movies yet.
                   </p>
                 ) : (
                   <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    {lovedMovie && (
+                      <div className="flex items-center gap-3 rounded-2xl border-2 border-red-200 bg-red-50/50 p-2.5 sm:col-span-2">
+                        <img
+                          src={lovedMovie.poster}
+                          alt={lovedMovie.title}
+                          className="h-14 w-20 rounded-xl object-cover"
+                        />
+                        <div className="min-w-0">
+                          <span className="inline-flex items-center gap-1 text-[10px] font-bold text-red-600 uppercase">
+                            <Clapperboard className="h-3 w-3" />
+                            Feature Movie Loved ♥
+                          </span>
+                          <p className="truncate text-sm font-semibold text-[#2D1219]">
+                            {lovedMovie.title}
+                          </p>
+                          <p className="text-[11px] text-[#7E4855]">
+                            {formatTimestamp(lovedMovie.createdAt)}
+                          </p>
+                        </div>
+                      </div>
+                    )}
+
                     {activity.likedPhotos.map((p) => (
                       <div
                         key={p.id}
@@ -471,7 +590,8 @@ export function AdminDashboard({ onExit }) {
                         </div>
                       </div>
                     ))}
-                    {activity.likedReels.map((r) => (
+
+                    {likedOnlyReels.map((r) => (
                       <div
                         key={r.id}
                         className="flex items-center gap-3 rounded-2xl border border-red-100 bg-red-50/30 p-2.5"
@@ -500,26 +620,25 @@ export function AdminDashboard({ onExit }) {
             )}
           </div>
 
-          {/* Right Col: Milestones & Explored Items */}
+          {/* Right Col: Journey Milestones & Explored Items */}
           <div className="space-y-6">
             <div className="rounded-3xl border border-red-200/80 bg-white/95 p-6 shadow-sm">
-              <h2 className="font-display text-2xl font-semibold text-[#2D1219]">
-                Journey Milestones
-              </h2>
+              <div className="flex items-center justify-between">
+                <h2 className="font-display text-2xl font-semibold text-[#2D1219]">
+                  Journey Milestones
+                </h2>
+                <Flower2 className="h-5 w-5 text-red-400" />
+              </div>
               <div className="mt-4 space-y-3 text-xs">
                 {[
                   {
                     label: "Opened Surprise Envelope",
-                    value: activity.milestones.openedSurpriseAt
-                      ? formatTimestamp(activity.milestones.openedSurpriseAt)
-                      : "Pending",
+                    value: formatTimestamp(activity.milestones.openedSurpriseAt),
                     done: Boolean(activity.milestones.openedSurpriseAt),
                   },
                   {
-                    label: "Opened Pop-Up Bouquet",
-                    value: activity.milestones.bouquetOpenedAt
-                      ? formatTimestamp(activity.milestones.bouquetOpenedAt)
-                      : "Pending",
+                    label: "Opened Pop-Up Bouquet 💐",
+                    value: formatTimestamp(activity.milestones.bouquetOpenedAt),
                     done: Boolean(activity.milestones.bouquetOpenedAt),
                   },
                   {
@@ -528,17 +647,15 @@ export function AdminDashboard({ onExit }) {
                     done: (activity.milestones.happinessNotesTapped || 0) > 0,
                   },
                   {
-                    label: "Opened Final Letter",
-                    value: activity.milestones.openedFinalLetterAt
-                      ? formatTimestamp(activity.milestones.openedFinalLetterAt)
-                      : "Pending",
+                    label: "Opened Final Letter 💗",
+                    value: formatTimestamp(
+                      activity.milestones.openedFinalLetterAt
+                    ),
                     done: Boolean(activity.milestones.openedFinalLetterAt),
                   },
                   {
                     label: "5-Tap Secret Heart Unlocked",
-                    value: activity.milestones.unlockedSecretAt
-                      ? formatTimestamp(activity.milestones.unlockedSecretAt)
-                      : "Pending",
+                    value: formatTimestamp(activity.milestones.unlockedSecretAt),
                     done: Boolean(activity.milestones.unlockedSecretAt),
                   },
                 ].map((m) => (
