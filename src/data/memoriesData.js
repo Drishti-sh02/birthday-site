@@ -145,6 +145,20 @@ export const REEL_VIDEOS = [
   },
 ];
 
+export const FEATURE_MOVIE = {
+  id: "feature-movie-1",
+  src: "/videos/our-movie.mp4",
+  poster: "/photos/memory-3.jpg",
+  eyebrow: "Now Showing • Feature Film",
+  heading: "Our Friendship: The Movie 🎥",
+  subtitle:
+    "Grab your snacks, hit play, and watch our favourite chapters unfold on the big screen.",
+  title: "Starring: Us Against The World",
+  caption:
+    "Every laugh, late-night drive, sunset walk, and candid snapshot stitched into one little film just for you.",
+  durationLabel: "Birthday Premiere",
+};
+
 export const TIMELINE_EVENTS = [
   {
     id: "tl-1",

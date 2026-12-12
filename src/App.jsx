@@ -9,6 +9,7 @@ import { Navbar } from "./components/Navbar";
 import { BirthdayCounter } from "./components/BirthdayCounter";
 import { PhotoGallery, PhotoLightbox } from "./components/PhotoGallery";
 import { ReelsSection } from "./components/ReelsSection";
+import { MovieSection } from "./components/MovieSection";
 import { TimelineSection } from "./components/TimelineSection";
 import { HeartfeltMessages } from "./components/HeartfeltMessages";
 import { ReasonsSection } from "./components/ReasonsSection";
@@ -170,6 +171,8 @@ export function App() {
             <PhotoGallery onOpenPhoto={(idx) => setLightboxIndex(idx)} />
 
             <ReelsSection />
+
+            <MovieSection />
 
             <TimelineSection onOpenTimelinePhoto={handleOpenTimelinePhoto} />
 
