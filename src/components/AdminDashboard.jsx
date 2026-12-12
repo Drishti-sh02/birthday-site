@@ -516,6 +516,13 @@ export function AdminDashboard({ onExit }) {
                     done: Boolean(activity.milestones.openedSurpriseAt),
                   },
                   {
+                    label: "Opened Pop-Up Bouquet",
+                    value: activity.milestones.bouquetOpenedAt
+                      ? formatTimestamp(activity.milestones.bouquetOpenedAt)
+                      : "Pending",
+                    done: Boolean(activity.milestones.bouquetOpenedAt),
+                  },
+                  {
                     label: "Happiness Notes Tapped",
                     value: `${activity.milestones.happinessNotesTapped || 0} times`,
                     done: (activity.milestones.happinessNotesTapped || 0) > 0,

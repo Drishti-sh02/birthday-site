@@ -1,17 +1,204 @@
 import { useState } from "react";
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import confetti from "canvas-confetti";
 import { Heart, Sparkles } from "lucide-react";
 import { SITE_CONFIG } from "../data/memoriesData";
 
+function PinterestBirthdayCake({ wished, onMakeWish }) {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 16, scale: 0.94 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      transition={{ duration: 0.65, delay: 0.15 }}
+      onClick={onMakeWish}
+      role="button"
+      tabIndex={0}
+      aria-label="Tap birthday cake candles to make a wish"
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") onMakeWish();
+      }}
+      whileHover={{ y: -4, scale: 1.02 }}
+      whileTap={{ scale: 0.98 }}
+      className="group relative flex cursor-pointer flex-col items-center select-none"
+    >
+      {/* Cute floating Pinterest wish pill */}
+      <div className="mb-2 inline-flex items-center gap-1 rounded-full border border-red-200 bg-white/95 px-3 py-1 text-[11px] font-semibold text-red-600 shadow-xs">
+        <Sparkles className="h-3 w-3 text-red-500" />
+        <span>{wished ? "Wish made! ♡" : "Tap cake to make a wish ✨"}</span>
+      </div>
+
+      {/* Illustrated Coquette Lambeth Cake */}
+      <div className="relative flex h-48 w-52 items-center justify-center rounded-3xl border border-red-100/90 bg-white/80 p-3 shadow-lg shadow-red-100/60 backdrop-blur-sm sm:h-54 sm:w-56">
+        <svg
+          viewBox="0 0 220 210"
+          className="h-full w-full drop-shadow-sm"
+          aria-hidden="true"
+        >
+          {/* Soft blush aura behind cake */}
+          <circle cx="110" cy="112" r="78" fill="#FFF1F3" />
+
+          {/* Pedestal cake stand */}
+          <ellipse cx="110" cy="186" rx="52" ry="9" fill="#FFE4E8" stroke="#E11D48" strokeWidth="1.5" />
+          <path d="M96 164 L124 164 L118 184 L102 184 Z" fill="#FFFFFF" stroke="#E11D48" strokeWidth="1.5" />
+          <ellipse cx="110" cy="162" rx="76" ry="12" fill="#FFFFFF" stroke="#E11D48" strokeWidth="1.8" />
+
+          {/* Bottom Tier (Crisp White + Scalloped Red Piping) */}
+          <rect x="48" y="114" width="124" height="46" rx="10" fill="#FFFFFF" stroke="#E11D48" strokeWidth="1.8" />
+          {/* Scalloped frosting swags */}
+          <path
+            d="M49 124 Q64 136 79 124 Q94 136 110 124 Q126 136 141 124 Q156 136 171 124"
+            fill="none"
+            stroke="#FB7185"
+            strokeWidth="2.4"
+            strokeLinecap="round"
+          />
+          {/* Tiny red bows on bottom tier */}
+          <g fill="#E11D48">
+            <circle cx="79" cy="142" r="2.6" />
+            <path d="M79 142 L72 138 L72 146 Z M79 142 L86 138 L86 146 Z" />
+            <circle cx="141" cy="142" r="2.6" />
+            <path d="M141 142 L134 138 L134 146 Z M141 142 L148 138 L148 146 Z" />
+            {/* Center tiny heart */}
+            <path d="M110 148 C110 148 103 143 103 139 C103 136.8 105 135 107.2 135 C108.6 135 109.6 135.8 110 136.8 C110.4 135.8 111.4 135 112.8 135 C115 135 117 136.8 117 139 C117 143 110 148 110 148 Z" />
+          </g>
+
+          {/* Top Tier */}
+          <rect x="68" y="76" width="84" height="38" rx="9" fill="#FFFDFD" stroke="#E11D48" strokeWidth="1.8" />
+          {/* Cream piping rim */}
+          <path
+            d="M68 85 Q78 94 89 85 Q100 94 110 85 Q120 94 131 85 Q142 94 152 85"
+            fill="#FFE4E8"
+            stroke="#E11D48"
+            strokeWidth="1.6"
+            strokeLinecap="round"
+          />
+          {/* Coquette ribbon bow on top tier center */}
+          <g fill="#E11D48">
+            <circle cx="110" cy="100" r="3" />
+            <path d="M110 100 L100 94 L100 106 Z M110 100 L120 94 L120 106 Z" />
+            <path d="M108 102 L104 111 M112 102 L116 111" stroke="#E11D48" strokeWidth="1.8" strokeLinecap="round" />
+          </g>
+
+          {/* Cherries on cake rim */}
+          <circle cx="77" cy="74" r="5" fill="#E11D48" />
+          <circle cx="75.5" cy="72.5" r="1.4" fill="#FFFFFF" />
+          <circle cx="143" cy="74" r="5" fill="#E11D48" />
+          <circle cx="141.5" cy="72.5" r="1.4" fill="#FFFFFF" />
+
+          {/* 3 Striped Red & White Candles */}
+          {[89, 110, 131].map((cx, i) => (
+            <g key={cx}>
+              <rect
+                x={cx - 3.2}
+                y={46 - (i === 1 ? 5 : 0)}
+                width="6.4"
+                height={30 + (i === 1 ? 5 : 0)}
+                rx="2.5"
+                fill="#FFFFFF"
+                stroke="#E11D48"
+                strokeWidth="1.5"
+              />
+              {/* Candy stripe */}
+              <line
+                x1={cx - 2.5}
+                y1={56 - (i === 1 ? 3 : 0)}
+                x2={cx + 2.5}
+                y2={53 - (i === 1 ? 3 : 0)}
+                stroke="#E11D48"
+                strokeWidth="2"
+              />
+              <line
+                x1={cx - 2.5}
+                y1={66 - (i === 1 ? 3 : 0)}
+                x2={cx + 2.5}
+                y2={63 - (i === 1 ? 3 : 0)}
+                stroke="#E11D48"
+                strokeWidth="2"
+              />
+              {/* Wick */}
+              <line
+                x1={cx}
+                y1={46 - (i === 1 ? 5 : 0)}
+                x2={cx}
+                y2={41 - (i === 1 ? 5 : 0)}
+                stroke="#6B3A46"
+                strokeWidth="1.3"
+              />
+            </g>
+          ))}
+        </svg>
+
+        {/* Animated Candle Flames / Smoke Puffs */}
+        <AnimatePresence mode="wait">
+          {!wished ? (
+            <div className="pointer-events-none absolute inset-0">
+              {[
+                { left: "40.5%", top: "13%" },
+                { left: "49.5%", top: "10.5%" },
+                { left: "58.5%", top: "13%" },
+              ].map((pos, idx) => (
+                <motion.div
+                  key={idx}
+                  style={{ left: pos.left, top: pos.top }}
+                  animate={{
+                    scale: [1, 1.18, 0.95, 1.12, 1],
+                    rotate: [-4, 5, -3, 4, -4],
+                    opacity: [0.9, 1, 0.85, 1],
+                  }}
+                  transition={{
+                    duration: 1.2,
+                    repeat: Infinity,
+                    delay: idx * 0.18,
+                  }}
+                  className="absolute -translate-x-1/2"
+                >
+                  <div className="h-4 w-2.5 rounded-full bg-gradient-to-t from-amber-500 via-amber-300 to-yellow-100 shadow-[0_0_12px_rgba(251,191,36,0.9)]" />
+                </motion.div>
+              ))}
+            </div>
+          ) : (
+            <motion.div
+              initial={{ opacity: 0.9, y: 0 }}
+              animate={{ opacity: 0, y: -18 }}
+              transition={{ duration: 1.4 }}
+              className="pointer-events-none absolute top-4 left-1/2 -translate-x-1/2 text-xs font-hand text-red-500"
+            >
+              ✨ puff ✨
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+    </motion.div>
+  );
+}
+
 export function OpeningScreen({ onOpen }) {
   const [isOpening, setIsOpening] = useState(false);
+  const [wished, setWished] = useState(false);
+
+  const handleMakeWish = () => {
+    if (!wished) {
+      setWished(true);
+      confetti({
+        particleCount: 40,
+        spread: 60,
+        origin: { y: 0.45 },
+        colors: ["#E11D48", "#FFFFFF", "#FDE68A", "#FDA4AF"],
+      });
+    } else {
+      confetti({
+        particleCount: 20,
+        spread: 45,
+        origin: { y: 0.45 },
+        colors: ["#E11D48", "#FFFFFF"],
+      });
+    }
+  };
 
   const handleOpenClick = () => {
     if (isOpening) return;
     setIsOpening(true);
 
-    // Celebratory red & white heart-inspired confetti burst
     confetti({
       particleCount: 75,
       spread: 80,
@@ -47,17 +234,17 @@ export function OpeningScreen({ onOpen }) {
       animate={{ opacity: 1 }}
       exit={{ opacity: 0, scale: 1.03, filter: "blur(6px)" }}
       transition={{ duration: 0.75, ease: "easeInOut" }}
-      className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden px-5 py-12 text-center"
+      className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden px-5 py-10 text-center"
     >
       {/* Soft radial ruby & white glow */}
-      <div className="pointer-events-none absolute top-1/2 left-1/2 h-[480px] w-[480px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-gradient-to-tr from-red-200/45 via-white/80 to-rose-200/45 blur-3xl" />
+      <div className="pointer-events-none absolute top-1/2 left-1/2 h-[500px] w-[500px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-gradient-to-tr from-red-200/45 via-white/80 to-rose-200/45 blur-3xl" />
 
       {/* Floating decorative red & white hearts */}
       {[
-        { left: "15%", top: "20%", delay: 0, white: false },
-        { left: "82%", top: "24%", delay: 0.8, white: true },
-        { left: "20%", top: "76%", delay: 1.4, white: true },
-        { left: "78%", top: "74%", delay: 0.4, white: false },
+        { left: "12%", top: "18%", delay: 0, white: false },
+        { left: "84%", top: "22%", delay: 0.8, white: true },
+        { left: "16%", top: "78%", delay: 1.4, white: true },
+        { left: "82%", top: "76%", delay: 0.4, white: false },
       ].map((pos, idx) => (
         <motion.div
           key={idx}
@@ -80,9 +267,9 @@ export function OpeningScreen({ onOpen }) {
         initial={{ opacity: 0, y: 18 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.7 }}
-        className="relative z-10 max-w-2xl"
+        className="relative z-10 w-full max-w-3xl"
       >
-        <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-red-200 bg-white/90 px-4 py-1.5 text-xs font-semibold tracking-wide text-red-600 shadow-sm backdrop-blur-sm">
+        <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-red-200 bg-white/90 px-4 py-1.5 text-xs font-semibold tracking-wide text-red-600 shadow-sm backdrop-blur-sm">
           <Heart className="h-3.5 w-3.5 fill-red-500 text-red-600" />
           <span>A Red & White Digital Memory Box</span>
         </div>
@@ -91,17 +278,19 @@ export function OpeningScreen({ onOpen }) {
           {SITE_CONFIG.openingHeading}
         </h1>
 
-        <p className="mx-auto mt-4 max-w-lg text-base leading-relaxed text-[#6B3A46] sm:text-lg">
+        <p className="mx-auto mt-3 max-w-lg text-base leading-relaxed text-[#6B3A46] sm:text-lg">
           {SITE_CONFIG.openingSubtitle}
         </p>
 
-        {/* Crisp White & Ruby Red Ribbon Envelope */}
-        <div className="mt-10 flex justify-center">
+        {/* Pinterest Birthday Cake + Red & White Ribbon Envelope */}
+        <div className="mt-8 flex flex-col items-center justify-center gap-7 sm:flex-row sm:items-end sm:gap-10">
+          <PinterestBirthdayCake wished={wished} onMakeWish={handleMakeWish} />
+
           <motion.div
             onClick={handleOpenClick}
             whileHover={{ y: -6, scale: 1.02 }}
             whileTap={{ scale: 0.98 }}
-            className="group relative h-48 w-72 cursor-pointer select-none sm:h-54 sm:w-84"
+            className="group relative h-48 w-72 cursor-pointer select-none sm:h-54 sm:w-80"
             role="button"
             tabIndex={0}
             aria-label="Open birthday envelope"
@@ -114,7 +303,7 @@ export function OpeningScreen({ onOpen }) {
               <div className="h-full w-full rounded-[13px] bg-white" />
             </div>
 
-            {/* Peeking Inner Birthday Card (tucked cleanly inside until opening) */}
+            {/* Peeking Inner Birthday Card */}
             <motion.div
               animate={
                 isOpening
@@ -133,7 +322,7 @@ export function OpeningScreen({ onOpen }) {
               </span>
             </motion.div>
 
-            {/* Envelope Front Pocket (crisp white with subtle rose tint) */}
+            {/* Envelope Front Pocket */}
             <div
               className="absolute inset-[4px] z-15 rounded-xl border border-red-100"
               style={{
@@ -187,14 +376,14 @@ export function OpeningScreen({ onOpen }) {
           whileHover={{ scale: 1.04, y: -2 }}
           whileTap={{ scale: 0.97 }}
           disabled={isOpening}
-          className="mt-9 inline-flex cursor-pointer items-center gap-2.5 rounded-full bg-gradient-to-r from-red-500 via-rose-600 to-red-600 px-8 py-4 text-base font-semibold text-white shadow-lg shadow-red-300/60 transition hover:shadow-xl hover:shadow-red-400/60 disabled:opacity-80"
+          className="mt-8 inline-flex cursor-pointer items-center gap-2.5 rounded-full bg-gradient-to-r from-red-500 via-rose-600 to-red-600 px-8 py-4 text-base font-semibold text-white shadow-lg shadow-red-300/60 transition hover:shadow-xl hover:shadow-red-400/60 disabled:opacity-80"
         >
           <Sparkles className="h-4 w-4" />
           <span>{isOpening ? "Unsealing Your Memories..." : SITE_CONFIG.openingButtonText}</span>
         </motion.button>
 
-        <p className="mt-4 text-xs text-[#7E4855]">
-          Tap the envelope or button — music plays softly ♪
+        <p className="mt-3 text-xs text-[#7E4855]">
+          Make a wish on the cake, then tap the envelope — music plays softly ♪
         </p>
       </motion.div>
     </motion.section>

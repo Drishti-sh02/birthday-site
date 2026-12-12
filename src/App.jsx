@@ -14,8 +14,10 @@ import { TimelineSection } from "./components/TimelineSection";
 import { HeartfeltMessages } from "./components/HeartfeltMessages";
 import { ReasonsSection } from "./components/ReasonsSection";
 import { FinalLetterSection } from "./components/FinalLetterSection";
+import { SendMeMessageCard } from "./components/SendMeMessageCard";
 import { MusicPlayer } from "./components/MusicPlayer";
 import { SecretSurpriseModal } from "./components/SecretSurpriseModal";
+import { BouquetModal } from "./components/BouquetModal";
 import { AdminDashboard } from "./components/AdminDashboard";
 import { recordMilestone } from "./utils/activityStore";
 
@@ -27,6 +29,7 @@ export function App() {
   );
   const [entered, setEntered] = useState(false);
   const [lightboxIndex, setLightboxIndex] = useState(null);
+  const [bouquetOpen, setBouquetOpen] = useState(false);
   const [showBackToTop, setShowBackToTop] = useState(false);
 
   // Music player state
@@ -166,7 +169,13 @@ export function App() {
               }}
             />
 
-            <BirthdayCounter happinessTriggerRef={happinessTriggerRef} />
+            <BirthdayCounter
+              happinessTriggerRef={happinessTriggerRef}
+              onOpenBouquet={() => {
+                setBouquetOpen(true);
+                recordMilestone("bouquetOpenedAt");
+              }}
+            />
 
             <PhotoGallery onOpenPhoto={(idx) => setLightboxIndex(idx)} />
 
@@ -181,6 +190,8 @@ export function App() {
             <ReasonsSection />
 
             <FinalLetterSection />
+
+            <SendMeMessageCard />
 
             {/* Footer with Secret 5-Tap Heart */}
             <footer className="mx-auto max-w-4xl px-4 pt-4 pb-10 text-center">
@@ -243,6 +254,11 @@ export function App() {
       <SecretSurpriseModal
         isOpen={secretUnlocked}
         onClose={() => setSecretUnlocked(false)}
+      />
+
+      <BouquetModal
+        isOpen={bouquetOpen}
+        onClose={() => setBouquetOpen(false)}
       />
 
       {/* Floating Music Player (shown after entering) */}

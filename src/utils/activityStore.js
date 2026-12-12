@@ -11,6 +11,7 @@ const DEFAULT_STATE = {
   replies: [], // { id, targetType, targetId, targetTitle, message, createdAt }
   milestones: {
     openedSurpriseAt: null,
+    bouquetOpenedAt: null,
     unlockedSecretAt: null,
     openedFinalLetterAt: null,
     happinessNotesTapped: 0,

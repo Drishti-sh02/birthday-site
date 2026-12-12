@@ -345,3 +345,27 @@ export const SECRET_SURPRISE = {
     "Okay, the fact that you tapped the tiny secret heart 5 times means you're officially curious AND iconic. Bonus Birthday Coupon unlocked: redeemable anytime for a surprise treat, a late-night rant session, or an immediate iced coffee date—my treat, no expiration date!",
   badge: "VIP Bestie Forever • 100% Certified",
 };
+
+export const BOUQUET_DATA = {
+  buttonText: "Open Your Bouquet 💐",
+  tagTitle: "Freshly Picked For You",
+  heading: "A Forever Bouquet ♡",
+  note: "Because real flowers eventually fade, I wrapped you a red & white bouquet that stays blooming whenever you open this page. You deserve all the roses in the world today.",
+  signature: "Picked with love, just for you ♥",
+};
+
+export const MESSAGE_CARD_DATA = {
+  eyebrow: "Write Back To Me",
+  heading: "Leave Me a Little Note 💌",
+  subtitle:
+    "Before you close this memory box, write whatever is on your heart right now—a wish, a laugh, or a reply straight to me.",
+  placeholder:
+    "Write anything you want to tell me... your favourite memory here, how you're feeling today, or an immediate coffee demand ♥",
+  moods: [
+    "Feeling Loved 🥹",
+    "Happy Tears 😭",
+    "Smiling So Big 😊",
+    "Need a Hug 🫂",
+    "Best Gift Ever 🎀",
+  ],
+};

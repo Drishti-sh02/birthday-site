@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import confetti from "canvas-confetti";
-import { Cake, CalendarHeart, Heart, Sparkles, Wand2 } from "lucide-react";
-import { HAPPINESS_JAR_NOTES, SITE_CONFIG } from "../data/memoriesData";
+import { Cake, CalendarHeart, Flower2, Heart, Sparkles, Wand2 } from "lucide-react";
+import { BOUQUET_DATA, HAPPINESS_JAR_NOTES, SITE_CONFIG } from "../data/memoriesData";
 import { recordMilestone } from "../utils/activityStore";
 
 function computeTimeStatus() {
@@ -32,7 +32,7 @@ function computeTimeStatus() {
   return { isTodayBirthday, days, hours, minutes, seconds, friendshipDays };
 }
 
-export function BirthdayCounter({ happinessTriggerRef }) {
+export function BirthdayCounter({ happinessTriggerRef, onOpenBouquet }) {
   const [status, setStatus] = useState(computeTimeStatus);
   const [noteIndex, setNoteIndex] = useState(null);
 
@@ -148,19 +148,32 @@ export function BirthdayCounter({ happinessTriggerRef }) {
             )}
           </div>
 
-          {/* Interactive "Tap for a little happiness" Button */}
+          {/* Interactive "Tap for a little happiness" + Pop-Up Bouquet Buttons */}
           <div className="mt-7 flex flex-col items-center">
-            <motion.button
-              type="button"
-              onClick={revealHappiness}
-              whileHover={{ scale: 1.04, y: -1 }}
-              whileTap={{ scale: 0.96 }}
-              className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-red-300 bg-gradient-to-r from-red-500 to-rose-600 px-6 py-3 text-sm font-semibold text-white shadow-md shadow-red-200/70 transition hover:shadow-lg"
-            >
-              <Wand2 className="h-4 w-4" />
-              <span>Tap for a little happiness</span>
-              <Sparkles className="h-4 w-4" />
-            </motion.button>
+            <div className="flex flex-wrap items-center justify-center gap-3">
+              <motion.button
+                type="button"
+                onClick={revealHappiness}
+                whileHover={{ scale: 1.04, y: -1 }}
+                whileTap={{ scale: 0.96 }}
+                className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-red-300 bg-gradient-to-r from-red-500 to-rose-600 px-6 py-3 text-sm font-semibold text-white shadow-md shadow-red-200/70 transition hover:shadow-lg"
+              >
+                <Wand2 className="h-4 w-4" />
+                <span>Tap for a little happiness</span>
+                <Sparkles className="h-4 w-4" />
+              </motion.button>
+
+              <motion.button
+                type="button"
+                onClick={onOpenBouquet}
+                whileHover={{ scale: 1.04, y: -1 }}
+                whileTap={{ scale: 0.96 }}
+                className="inline-flex cursor-pointer items-center gap-2 rounded-full border-2 border-red-300 bg-white px-6 py-3 text-sm font-semibold text-red-600 shadow-sm transition hover:bg-red-50 hover:shadow-md"
+              >
+                <Flower2 className="h-4 w-4 text-red-500" />
+                <span>{BOUQUET_DATA.buttonText}</span>
+              </motion.button>
+            </div>
 
             <AnimatePresence mode="wait">
               {noteIndex !== null && (
