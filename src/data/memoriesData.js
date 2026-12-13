@@ -19,8 +19,8 @@ export const SITE_CONFIG = {
   senderName: "Always your person ♡",
   // Set to your bestie's birthday in YYYY-MM-DD (or leave as today's date to show Birthday Celebration mode)
   birthdayDate: new Date().toISOString().split("T")[0],
-  // Date your friendship started (used for the live "Days of Friendship" counter)
-  friendshipStartDate: "2020-08-14",
+  // Date your friendship started (used for the live "Days of Friendship" counter — 2007-09-10 = 7,035 days on 2026-12-14)
+  friendshipStartDate: "2007-09-10",
   openingHeading: "To My Favourite Human, Happy Birthday! ♡",
   openingSubtitle:
     "A little corner of the internet, made with lots of love, just for you.",
