@@ -15,7 +15,7 @@
  */
 
 export const SITE_CONFIG = {
-  friendName: "My Bestie",
+  friendName: "My Chulbul",
   senderName: "Always your person ♡",
   // Set to your bestie's birthday in YYYY-MM-DD (or leave as today's date to show Birthday Celebration mode)
   birthdayDate: new Date().toISOString().split("T")[0],
