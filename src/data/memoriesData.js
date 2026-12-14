@@ -50,7 +50,7 @@ export const MUSIC_CONFIG = {
 export const PHOTO_MEMORIES = [
   {
     id: "photo-1",
-    src: "/photos/M1.jpeg",
+    src: "/photos/childhood-m1.jpg",
     caption: "Our little childhood selves ♡",
     note: "Look at us back then—little did we know we were starting a friendship that would last 7,035+ days and counting.",
     date: "Childhood Memories",
@@ -166,7 +166,7 @@ export const TIMELINE_EVENTS = [
     title: "The Beginning of Us",
     description:
       "I had no idea back then that a random hello would turn into my safest, happiest friendship. Somehow we just clicked instantly.",
-    photo: "/photos/M1.jpeg",
+    photo: "/photos/childhood-m1.jpg",
     badge: "Chapter 01",
   },
   {
