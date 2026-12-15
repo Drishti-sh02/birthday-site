@@ -92,11 +92,11 @@ export function PhotoLightbox({ photos, currentIndex, onClose, onNavigate }) {
             {/* Red-and-white gingham tape strip at top */}
             <div className="gingham-red pointer-events-none absolute -top-3.5 left-1/2 h-7 w-28 -translate-x-1/2 -rotate-1 rounded-xs border border-red-200/70 shadow-sm" />
 
-            <div className="overflow-hidden rounded-xl border border-red-100 bg-red-50">
+            <div className="overflow-hidden rounded-xl border border-red-100 bg-red-50/40">
               <img
                 src={photo.src}
                 alt={photo.caption}
-                className="max-h-[60vh] w-full object-cover"
+                className="mx-auto max-h-[58vh] w-full object-contain"
               />
             </div>
 
