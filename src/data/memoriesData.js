@@ -358,17 +358,15 @@ export const BOUQUET_DATA = {
 };
 
 export const MESSAGE_CARD_DATA = {
-  eyebrow: "Write Back To Me",
+  eyebrow: "Write Back ♡",
   heading: "Leave Me a Little Note 💌",
-  subtitle:
-    "Before you close this memory box, write whatever is on your heart right now—a wish, a laugh, or a reply straight to me.",
-  placeholder:
-    "Write anything you want to tell me... your favourite memory here, how you're feeling today, or an immediate coffee demand ♥",
+  subtitle: "A tiny note from your heart straight to mine.",
+  placeholder: "Write a tiny note back to me...",
   moods: [
-    "Feeling Loved 🥹",
+    "Loved ❤️",
     "Happy Tears 😭",
-    "Smiling So Big 😊",
-    "Need a Hug 🫂",
-    "Best Gift Ever 🎀",
+    "Smiling 😊",
+    "Hug 🤗",
+    "Obsessed 🎀",
   ],
 };
