@@ -147,8 +147,8 @@ export const REEL_VIDEOS = [
 
 export const FEATURE_MOVIE = {
   id: "feature-movie-1",
-  src: "/videos/our-movie.mp4",
-  poster: "/photos/memory-3.jpg",
+  src: "/videos/v1.mp4",
+  poster: "/videos/v1-poster.jpg",
   eyebrow: "Now Showing • Feature Film",
   heading: "Our Friendship: The Movie 🎥",
   subtitle:

@@ -67,6 +67,9 @@ export function MovieSection() {
     const video = videoRef.current;
     if (!video) return;
     if (video.paused) {
+      if (!video.muted) {
+        window.dispatchEvent(new Event("pause-bg-music"));
+      }
       video
         .play()
         .then(() => setIsPlaying(true))
@@ -84,6 +87,9 @@ export function MovieSection() {
     const next = !isMuted;
     video.muted = next;
     setIsMuted(next);
+    if (!next && !video.paused) {
+      window.dispatchEvent(new Event("pause-bg-music"));
+    }
   };
 
   const handleSeek = (e) => {
@@ -188,7 +194,7 @@ export function MovieSection() {
               onLoadedMetadata={(e) => setDuration(e.currentTarget.duration || 0)}
               onTimeUpdate={(e) => setCurrentTime(e.currentTarget.currentTime || 0)}
               onEnded={() => setIsPlaying(false)}
-              className="h-full w-full object-cover"
+              className="h-full w-full object-contain"
             />
 
             {/* Dramatic Premiere Play Overlay when paused */}

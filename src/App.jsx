@@ -61,13 +61,22 @@ export function App() {
         setIsAdminRoute(true);
       }
     };
+    const onPauseBg = () => {
+      const audio = audioRef.current;
+      if (audio && !audio.paused) {
+        audio.pause();
+        setIsPlaying(false);
+      }
+    };
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("hashchange", syncRoute);
     window.addEventListener("keydown", onShortcut);
+    window.addEventListener("pause-bg-music", onPauseBg);
     return () => {
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("hashchange", syncRoute);
       window.removeEventListener("keydown", onShortcut);
+      window.removeEventListener("pause-bg-music", onPauseBg);
     };
   }, []);
 
