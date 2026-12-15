@@ -186,9 +186,9 @@ export function App() {
 
             <ReelsSection />
 
-            <MovieSection />
-
             <HeartfeltMessages />
+
+            <MovieSection />
 
             <ReasonsSection />
 

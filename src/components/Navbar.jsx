@@ -5,8 +5,8 @@ import { Heart, Menu, Sparkles, X } from "lucide-react";
 const NAV_LINKS = [
   { href: "#memories", label: "Memories" },
   { href: "#reels", label: "Reels" },
-  { href: "#movie", label: "Movie" },
   { href: "#messages", label: "Letters" },
+  { href: "#movie", label: "Movie" },
   { href: "#reasons", label: "Reasons" },
   { href: "#final-letter", label: "Final Note" },
 ];
