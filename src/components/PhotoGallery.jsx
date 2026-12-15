@@ -144,6 +144,13 @@ export function PhotoLightbox({ photos, currentIndex, onClose, onNavigate }) {
 
 export function PhotoGallery({ onOpenPhoto }) {
   const [burstHearts, setBurstHearts] = useState([]);
+  const [activity, setActivity] = useState(loadActivity);
+
+  useEffect(() => {
+    const sync = () => setActivity(loadActivity());
+    window.addEventListener("activity-updated", sync);
+    return () => window.removeEventListener("activity-updated", sync);
+  }, []);
 
   const handleCardClick = (e, index) => {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -262,7 +269,22 @@ export function PhotoGallery({ onOpenPhoto }) {
               <div className="mt-1.5 flex items-center justify-center gap-2 text-[11px] font-medium text-[#7E4855]">
                 <span>{photo.date}</span>
                 <span>•</span>
-                <span className="font-semibold text-red-500">Tap to open ♥</span>
+                <span className="font-semibold text-red-500">
+                  {(() => {
+                    const replyCount = activity.replies.filter(
+                      (r) => r.targetType === "photo" && r.targetId === photo.id
+                    ).length;
+                    const liked = activity.likedPhotos.some(
+                      (p) => p.id === photo.id
+                    );
+                    if (replyCount > 0) {
+                      return `${liked ? "♥ " : ""}${replyCount} ${
+                        replyCount === 1 ? "reply" : "replies"
+                      } saved`;
+                    }
+                    return liked ? "Liked ♥" : "Tap to open ♥";
+                  })()}
+                </span>
               </div>
             </div>
           </motion.div>

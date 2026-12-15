@@ -41,6 +41,18 @@ export const ADMIN_CONFIG = {
   webhookUrl: "",
 };
 
+/**
+ * PERSISTENT CLOUD DATABASE CONFIG (SUPABASE) 🗄️
+ * - Works locally out of the box via `database/db.json` + IndexedDB/localStorage.
+ * - For permanent cross-device sync on Vercel, create a free Supabase project,
+ *   run `supabase-schema.sql`, and set either Vercel Environment Variables
+ *   (`VITE_SUPABASE_URL` & `VITE_SUPABASE_ANON_KEY`) or paste them below:
+ */
+export const DATABASE_CONFIG = {
+  supabaseUrl: import.meta.env.VITE_SUPABASE_URL || "",
+  supabaseAnonKey: import.meta.env.VITE_SUPABASE_ANON_KEY || "",
+};
+
 export const MUSIC_CONFIG = {
   src: "/audio/birthday-melody.wav",
   title: "Our Little Song ♪",

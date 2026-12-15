@@ -3,6 +3,7 @@ import { motion } from "framer-motion";
 import {
   ArrowLeft,
   Clapperboard,
+  Database,
   Download,
   Eye,
   EyeOff,
@@ -13,14 +14,18 @@ import {
   MailOpen,
   MailPlus,
   MessageSquareHeart,
+  RefreshCw,
   Search,
   ShieldCheck,
   Sparkles,
   Stamp,
-  Trash2,
 } from "lucide-react";
 import { ADMIN_CONFIG, FEATURE_MOVIE, SITE_CONFIG } from "../data/memoriesData";
-import { clearAllActivity, loadActivity } from "../utils/activityStore";
+import {
+  getStorageMode,
+  hydrateActivityFromDb,
+  loadActivity,
+} from "../utils/activityStore";
 import { FloatingDecorations } from "./FloatingDecorations";
 
 const SESSION_AUTH_KEY = "little_world_owner_authed";
@@ -71,12 +76,17 @@ export function AdminDashboard({ onExit }) {
   const [authError, setAuthError] = useState(false);
 
   const [activity, setActivity] = useState(loadActivity);
+  const [dbMode, setDbMode] = useState(getStorageMode);
+  const [isRefreshing, setIsRefreshing] = useState(false);
   const [activeTab, setActiveTab] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");
-  const [confirmClear, setConfirmClear] = useState(false);
 
   useEffect(() => {
-    const sync = () => setActivity(loadActivity());
+    const sync = () => {
+      setActivity(loadActivity());
+      setDbMode(getStorageMode());
+    };
+    hydrateActivityFromDb().then(sync);
     window.addEventListener("activity-updated", sync);
     window.addEventListener("storage", sync);
     return () => {
@@ -84,6 +94,14 @@ export function AdminDashboard({ onExit }) {
       window.removeEventListener("storage", sync);
     };
   }, []);
+
+  const handleRefreshDb = async () => {
+    setIsRefreshing(true);
+    const updated = await hydrateActivityFromDb();
+    setActivity(updated);
+    setDbMode(getStorageMode());
+    setIsRefreshing(false);
+  };
 
   const handleUnlock = (e) => {
     e.preventDefault();
@@ -114,17 +132,6 @@ export function AdminDashboard({ onExit }) {
     a.download = `bestie-reactions-${new Date().toISOString().split("T")[0]}.json`;
     a.click();
     URL.revokeObjectURL(url);
-  };
-
-  const handleClear = () => {
-    if (!confirmClear) {
-      setConfirmClear(true);
-      setTimeout(() => setConfirmClear(false), 3500);
-      return;
-    }
-    const empty = clearAllActivity();
-    setActivity(empty);
-    setConfirmClear(false);
   };
 
   const q = searchQuery.trim().toLowerCase();
@@ -269,10 +276,15 @@ export function AdminDashboard({ onExit }) {
                     For {SITE_CONFIG.friendName}’s Surprise
                   </span>
                 </div>
-                <p className="text-xs text-[#6B3A46]">
-                  {ADMIN_CONFIG.webhookUrl
-                    ? "Local Browser + Cloud Webhook Sync Active"
-                    : "Local Browser Storage • Add webhookUrl in memoriesData.js for cross-device sync"}
+                <p className="flex flex-wrap items-center gap-1.5 text-xs text-[#6B3A46]">
+                  <Database className="h-3.5 w-3.5 text-red-500" />
+                  <span>
+                    {dbMode === "supabase"
+                      ? "Connected to Supabase Cloud Database • Replies are permanently saved & non-deletable"
+                      : dbMode === "local-disk"
+                        ? "Connected to Local Disk Database (database/db.json) • Saved permanently across refreshes"
+                        : "Persistent Browser DB (IndexedDB + LocalStorage) • Add Supabase keys in memoriesData.js or Vercel env for cloud sync"}
+                  </span>
                 </p>
               </div>
             </div>
@@ -280,24 +292,24 @@ export function AdminDashboard({ onExit }) {
             <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
+                onClick={handleRefreshDb}
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-red-200 bg-white px-4 py-2 text-xs font-semibold text-[#5A2935] transition hover:bg-red-50"
+              >
+                <RefreshCw
+                  className={`h-3.5 w-3.5 text-red-500 ${
+                    isRefreshing ? "animate-spin" : ""
+                  }`}
+                />
+                <span>{isRefreshing ? "Syncing..." : "Sync DB"}</span>
+              </button>
+
+              <button
+                type="button"
                 onClick={handleExport}
                 className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-red-200 bg-white px-4 py-2 text-xs font-semibold text-[#5A2935] transition hover:bg-red-50"
               >
                 <Download className="h-3.5 w-3.5 text-red-500" />
                 <span>Export JSON</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={handleClear}
-                className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-4 py-2 text-xs font-semibold transition ${
-                  confirmClear
-                    ? "border-red-600 bg-red-600 text-white"
-                    : "border-red-200 bg-white text-red-600 hover:bg-red-50"
-                }`}
-              >
-                <Trash2 className="h-3.5 w-3.5" />
-                <span>{confirmClear ? "Click again to reset" : "Reset"}</span>
               </button>
 
               <button

@@ -18,7 +18,7 @@ import { MusicPlayer } from "./components/MusicPlayer";
 import { SecretSurpriseModal } from "./components/SecretSurpriseModal";
 import { BouquetModal } from "./components/BouquetModal";
 import { AdminDashboard } from "./components/AdminDashboard";
-import { recordMilestone } from "./utils/activityStore";
+import { hydrateActivityFromDb, recordMilestone } from "./utils/activityStore";
 
 export function App() {
   const [isAdminRoute, setIsAdminRoute] = useState(
@@ -42,6 +42,10 @@ export function App() {
   // Secret 5-tap heart surprise state
   const [secretClicks, setSecretClicks] = useState(0);
   const [secretUnlocked, setSecretUnlocked] = useState(false);
+
+  useEffect(() => {
+    hydrateActivityFromDb();
+  }, []);
 
   useEffect(() => {
     const onScroll = () => {

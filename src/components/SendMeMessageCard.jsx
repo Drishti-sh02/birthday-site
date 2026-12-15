@@ -1,15 +1,31 @@
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import confetti from "canvas-confetti";
-import { CheckCircle2, Heart, Send, Sparkles } from "lucide-react";
+import { CheckCircle2, Heart, Lock, Send, Sparkles } from "lucide-react";
 import { MESSAGE_CARD_DATA, SITE_CONFIG } from "../data/memoriesData";
-import { addReaction, addReply } from "../utils/activityStore";
+import { addReaction, addReply, loadActivity } from "../utils/activityStore";
 
 export function SendMeMessageCard() {
   const [selectedMood, setSelectedMood] = useState(MESSAGE_CARD_DATA.moods[0]);
   const [senderName, setSenderName] = useState(SITE_CONFIG.friendName);
   const [messageText, setMessageText] = useState("");
   const [sentCard, setSentCard] = useState(null);
+  const [activity, setActivity] = useState(loadActivity);
+
+  useEffect(() => {
+    const sync = () => setActivity(loadActivity());
+    window.addEventListener("activity-updated", sync);
+    window.addEventListener("storage", sync);
+    return () => {
+      window.removeEventListener("activity-updated", sync);
+      window.removeEventListener("storage", sync);
+    };
+  }, []);
+
+  const savedNotes = useMemo(
+    () => activity.replies.filter((r) => r.targetType === "direct-message"),
+    [activity.replies]
+  );
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -180,6 +196,28 @@ export function SendMeMessageCard() {
             </motion.form>
           )}
         </AnimatePresence>
+
+        {/* Permanently Saved Notes */}
+        {savedNotes.length > 0 && !sentCard && (
+          <div className="mt-4 border-t border-red-100 pt-3">
+            <div className="mb-2 flex items-center gap-1 text-[10px] font-semibold tracking-wide text-red-500 uppercase">
+              <Lock className="h-2.5 w-2.5" />
+              <span>Saved Notes ({savedNotes.length})</span>
+            </div>
+            <div className="max-h-28 space-y-1.5 overflow-y-auto pr-1">
+              {savedNotes.map((n) => (
+                <div
+                  key={n.id}
+                  className="rounded-xl border border-red-100 bg-red-50/40 px-3 py-1.5 text-xs text-[#2D1219]"
+                >
+                  <span className="font-hand text-base leading-snug">
+                    “{n.message}”
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
       </motion.div>
     </section>
   );
