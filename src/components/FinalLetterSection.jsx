@@ -205,7 +205,7 @@ export function FinalLetterSection() {
                     </div>
                   </div>
 
-                  <p className="font-script mt-7 text-3xl text-red-600 sm:text-4xl">
+                  <p className="font-script mt-7 text-3xl whitespace-pre-line text-red-600 sm:text-4xl">
                     {FINAL_LETTER.signature}
                   </p>
 

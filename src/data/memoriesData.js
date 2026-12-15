@@ -326,16 +326,19 @@ export const HAPPINESS_JAR_NOTES = [
 export const FINAL_LETTER = {
   heading: "One Last Thing...",
   buttonText: "Read My Letter ♡",
-  salutation: "Dearest Best Friend,",
+  salutation: "To my forever person, my home, my safe space. ❤️",
   paragraphs: [
-    "Happy Birthday to the person who has seen all my best days, my messiest days, and every unfiltered moment in between—and somehow loved me through all of them.",
-    "Putting this little world together made me realize just how many tiny snapshots, inside jokes, late-night talks, and quiet acts of kindness we've collected together. Every photo here is only a fraction of how much joy you've brought into my life.",
-    "As you step into a brand new year of your life, my biggest wish for you is peace that stays, laughter that hurts your cheeks, people who cherish your heart the way you cherish theirs, and mornings where you wake up excited for what's ahead.",
-    "Thank you for being my safe place, my loudest cheerleader, and the kindest soul I know. I'm so grateful I get to walk through life calling you my best friend.",
+    "Happy 20th Birthday, my girl! 🥹❤️",
+    "I honestly don't even know where to begin because how do you put a lifetime of memories, love, and emotions into one letter? We've literally grown up together. From being little kids with silly fights, endless laughter, stupid arguments, sharing secrets, making memories out of the smallest things, to growing up and figuring out life together. Somehow, through all these years, you've remained one of my favourite parts of it.",
+    "You're my cousin by relation, but my sister, my best friend, and so much more by heart. You're the person who feels like home, no matter where I am. The one I can be my absolute craziest, weirdest, most vulnerable self around without ever having to think twice. With you, I never have to pretend, explain too much, or be someone I'm not. You're my safe space, and I hope you know how rare and precious that is.",
+    "Sometimes I look at our old pictures and wonder how those two little girls grew up so fast. We had no idea what life had planned for us, but I'm so grateful that no matter how much things change, I get to have you beside me. We've seen each other through so many phases, and I hope we get to witness a thousand more. I want us to keep making memories, laughing until our stomachs hurt, having our little gossip sessions, annoying each other, celebrating every tiny achievement, and being there for each other through every version of life.",
+    "As you turn 20, I wish you all the happiness that your heart can hold. I hope this new chapter brings you endless opportunities, beautiful experiences, genuine people, and everything you've ever secretly wished for. I hope you never doubt how special you are, how loved you are, and how much you deserve all the beautiful things life has to offer. And whenever life gets difficult, I hope you remember that you'll always have me, just as I've always had you.",
+    "I may not say it every day, and I may not always express it perfectly, but I am so, so lucky to have you. Thank you for being my childhood, my constant, my comfort person, my favourite human, and my home. Thank you for making growing up a little more beautiful.",
+    "And one thing I want you to know: no matter how old we get, how busy life becomes, how many new people we meet, or how far life takes us, you'll always be that little girl I've grown up with and the person I'll forever call my safe place.",
   ],
   closingHighlight:
-    "Happy Birthday Once Again!\nNo matter where life takes us, I hope we always find our way back to these little moments, these silly laughs, and this beautiful friendship.",
-  signature: "Always your person ♡",
+    "Here's to 20, to growing up but never growing apart, and to a lifetime of us.\n\nI love you more than these words could ever explain. Happy birthday, my forever girl. ❤️",
+  signature: "Always your person,\nYour D. 🫂❤️",
 };
 
 export const SECRET_SURPRISE = {
