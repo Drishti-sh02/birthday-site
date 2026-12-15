@@ -10,7 +10,6 @@ import { BirthdayCounter } from "./components/BirthdayCounter";
 import { PhotoGallery, PhotoLightbox } from "./components/PhotoGallery";
 import { ReelsSection } from "./components/ReelsSection";
 import { MovieSection } from "./components/MovieSection";
-import { TimelineSection } from "./components/TimelineSection";
 import { HeartfeltMessages } from "./components/HeartfeltMessages";
 import { ReasonsSection } from "./components/ReasonsSection";
 import { FinalLetterSection } from "./components/FinalLetterSection";
@@ -118,9 +117,9 @@ export function App() {
     setIsMuted(next);
   };
 
-  const handleOpenTimelinePhoto = (event) => {
-    const matchIdx = PHOTO_MEMORIES.findIndex((p) => p.src === event.photo);
-    setLightboxIndex(matchIdx >= 0 ? matchIdx : 0);
+  const handleOpenBouquet = () => {
+    setBouquetOpen(true);
+    recordMilestone("bouquetOpenedAt");
   };
 
   const handleSecretHeartTap = () => {
@@ -180,10 +179,7 @@ export function App() {
 
             <BirthdayCounter
               happinessTriggerRef={happinessTriggerRef}
-              onOpenBouquet={() => {
-                setBouquetOpen(true);
-                recordMilestone("bouquetOpenedAt");
-              }}
+              onOpenBouquet={handleOpenBouquet}
             />
 
             <PhotoGallery onOpenPhoto={(idx) => setLightboxIndex(idx)} />
@@ -191,8 +187,6 @@ export function App() {
             <ReelsSection />
 
             <MovieSection />
-
-            <TimelineSection onOpenTimelinePhoto={handleOpenTimelinePhoto} />
 
             <HeartfeltMessages />
 
