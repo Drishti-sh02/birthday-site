@@ -194,7 +194,7 @@ export function OpeningScreen({ onOpen }) {
         </motion.button>
 
         <p className="mt-4 text-xs text-[#7E4855]">
-          Tap the envelope or button — music plays softly ♪
+          Tap the envelope or button to open your surprise ♡
         </p>
       </motion.div>
     </motion.section>

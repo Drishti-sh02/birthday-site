@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import confetti from "canvas-confetti";
 import { ArrowUp, Heart, Sparkles } from "lucide-react";
-import { MUSIC_CONFIG, PHOTO_MEMORIES } from "./data/memoriesData";
+import { PHOTO_MEMORIES } from "./data/memoriesData";
 import { FloatingDecorations } from "./components/FloatingDecorations";
 import { OpeningScreen } from "./components/OpeningScreen";
 import { Navbar } from "./components/Navbar";
@@ -14,7 +14,6 @@ import { HeartfeltMessages } from "./components/HeartfeltMessages";
 import { ReasonsSection } from "./components/ReasonsSection";
 import { FinalLetterSection } from "./components/FinalLetterSection";
 import { SendMeMessageCard } from "./components/SendMeMessageCard";
-import { MusicPlayer } from "./components/MusicPlayer";
 import { SecretSurpriseModal } from "./components/SecretSurpriseModal";
 import { BouquetModal } from "./components/BouquetModal";
 import { AdminDashboard } from "./components/AdminDashboard";
@@ -30,11 +29,6 @@ export function App() {
   const [lightboxIndex, setLightboxIndex] = useState(null);
   const [bouquetOpen, setBouquetOpen] = useState(false);
   const [showBackToTop, setShowBackToTop] = useState(false);
-
-  // Music player state
-  const audioRef = useRef(null);
-  const [isPlaying, setIsPlaying] = useState(false);
-  const [isMuted, setIsMuted] = useState(false);
 
   // Happiness jar trigger ref so Navbar button can also trigger it
   const happinessTriggerRef = useRef(null);
@@ -64,61 +58,19 @@ export function App() {
         setIsAdminRoute(true);
       }
     };
-    const onPauseBg = () => {
-      const audio = audioRef.current;
-      if (audio && !audio.paused) {
-        audio.pause();
-        setIsPlaying(false);
-      }
-    };
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("hashchange", syncRoute);
     window.addEventListener("keydown", onShortcut);
-    window.addEventListener("pause-bg-music", onPauseBg);
     return () => {
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("hashchange", syncRoute);
       window.removeEventListener("keydown", onShortcut);
-      window.removeEventListener("pause-bg-music", onPauseBg);
     };
   }, []);
-
-  const startMusic = () => {
-    const audio = audioRef.current;
-    if (!audio) return;
-    audio.volume = 0.35;
-    audio
-      .play()
-      .then(() => setIsPlaying(true))
-      .catch(() => setIsPlaying(false));
-  };
 
   const handleEnterExperience = () => {
     setEntered(true);
     recordMilestone("openedSurpriseAt");
-    startMusic();
-  };
-
-  const handleTogglePlay = () => {
-    const audio = audioRef.current;
-    if (!audio) return;
-    if (audio.paused) {
-      audio
-        .play()
-        .then(() => setIsPlaying(true))
-        .catch(() => {});
-    } else {
-      audio.pause();
-      setIsPlaying(false);
-    }
-  };
-
-  const handleToggleMute = () => {
-    const audio = audioRef.current;
-    if (!audio) return;
-    const next = !isMuted;
-    audio.muted = next;
-    setIsMuted(next);
   };
 
   const handleOpenBouquet = () => {
@@ -156,9 +108,6 @@ export function App() {
 
   return (
     <div className="dreamy-bg relative min-h-screen w-full overflow-x-hidden">
-      {/* Persistent audio element */}
-      <audio ref={audioRef} src={MUSIC_CONFIG.src} loop preload="auto" />
-
       <FloatingDecorations cursorEnabled />
 
       <AnimatePresence mode="wait">
@@ -267,16 +216,6 @@ export function App() {
         isOpen={bouquetOpen}
         onClose={() => setBouquetOpen(false)}
       />
-
-      {/* Floating Music Player (shown after entering) */}
-      {entered && (
-        <MusicPlayer
-          isPlaying={isPlaying}
-          isMuted={isMuted}
-          onTogglePlay={handleTogglePlay}
-          onToggleMute={handleToggleMute}
-        />
-      )}
 
       {/* Back to Top Button */}
       <AnimatePresence>

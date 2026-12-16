@@ -1,7 +1,17 @@
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import confetti from "canvas-confetti";
-import { Heart, Mail, RotateCcw, Sparkles, Stamp, X } from "lucide-react";
+import {
+  ArrowRight,
+  Check,
+  Heart,
+  Lock,
+  Mail,
+  RotateCcw,
+  Sparkles,
+  Stamp,
+  X,
+} from "lucide-react";
 import { HEARTFELT_MESSAGES } from "../data/memoriesData";
 import { recordLetterOpened } from "../utils/activityStore";
 
@@ -56,18 +66,24 @@ function TypewriterText({ text }) {
 
 export function HeartfeltMessages() {
   const [openingId, setOpeningId] = useState(null);
-  const [activeMsg, setActiveMsg] = useState(null);
+  const [activeIndex, setActiveIndex] = useState(null);
+  const [openedCount, setOpenedCount] = useState(0); // Highest sequential count opened (0..6)
+  const [shakeId, setShakeId] = useState(null);
+  const [lockedHintId, setLockedHintId] = useState(null);
   const [replayKey, setReplayKey] = useState(0);
   const [heartShower, setHeartShower] = useState([]);
 
+  const activeMsg =
+    activeIndex !== null ? HEARTFELT_MESSAGES[activeIndex] : null;
+
   useEffect(() => {
-    if (!activeMsg) return;
+    if (activeIndex === null) return;
     const onKey = (e) => {
-      if (e.key === "Escape") setActiveMsg(null);
+      if (e.key === "Escape") setActiveIndex(null);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [activeMsg]);
+  }, [activeIndex]);
 
   const triggerHeartBurst = () => {
     const batch = Array.from({ length: 12 }).map((_, i) => ({
@@ -82,7 +98,16 @@ export function HeartfeltMessages() {
     }, 2200);
   };
 
-  const handleOpenEnvelope = (msg) => {
+  const handleCardClick = (msg, idx) => {
+    // Only allow opening letters that are unlocked (idx <= openedCount)
+    if (idx > openedCount) {
+      setShakeId(msg.id);
+      setLockedHintId(msg.id);
+      setTimeout(() => setShakeId(null), 450);
+      setTimeout(() => setLockedHintId(null), 2000);
+      return;
+    }
+
     setOpeningId(msg.id);
     recordLetterOpened(msg);
     confetti({
@@ -93,11 +118,24 @@ export function HeartfeltMessages() {
     });
 
     setTimeout(() => {
-      setActiveMsg(msg);
+      setActiveIndex(idx);
+      setOpenedCount((prev) => Math.max(prev, idx + 1));
       setReplayKey((k) => k + 1);
       setOpeningId(null);
       triggerHeartBurst();
     }, 450);
+  };
+
+  const handleOpenNextFromModal = () => {
+    if (activeIndex === null) return;
+    const nextIdx = activeIndex + 1;
+    if (nextIdx >= HEARTFELT_MESSAGES.length) return;
+    const nextMsg = HEARTFELT_MESSAGES[nextIdx];
+    recordLetterOpened(nextMsg);
+    setOpenedCount((prev) => Math.max(prev, nextIdx + 1));
+    setActiveIndex(nextIdx);
+    setReplayKey((k) => k + 1);
+    triggerHeartBurst();
   };
 
   return (
@@ -111,19 +149,24 @@ export function HeartfeltMessages() {
       >
         <div className="inline-flex items-center gap-1.5 rounded-full border border-red-200 bg-white px-3.5 py-1 text-xs font-semibold text-red-600 shadow-xs">
           <Mail className="h-3.5 w-3.5" />
-          <span>Open When You Need Me</span>
+          <span>Open One By One • {Math.min(openedCount, HEARTFELT_MESSAGES.length)} / {HEARTFELT_MESSAGES.length} Opened</span>
         </div>
         <h2 className="font-display mt-3 text-3xl font-semibold text-[#2D1219] sm:text-5xl">
           Things I Don't Say Enough...
         </h2>
         <p className="mx-auto mt-3 max-w-lg text-sm text-[#6B3A46] sm:text-base">
-          Six keepsake envelopes sealed in red & white—tap any one to break the wax seal and pull out your letter.
+          Six keepsake envelopes to unseal in order, one by one—start with #1 and unlock each next letter as you read.
         </p>
       </motion.div>
 
       <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {HEARTFELT_MESSAGES.map((msg, idx) => {
           const isOpening = openingId === msg.id;
+          const isAlreadyRead = idx < openedCount;
+          const isNextToOpen = idx === openedCount;
+          const isLocked = idx > openedCount;
+          const isShaking = shakeId === msg.id;
+
           return (
             <motion.button
               key={msg.id}
@@ -131,14 +174,27 @@ export function HeartfeltMessages() {
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: "-40px" }}
-              transition={{ duration: 0.5, delay: idx * 0.06 }}
-              whileHover={{ y: -6, scale: 1.02 }}
-              whileTap={{ scale: 0.98 }}
-              onClick={() => handleOpenEnvelope(msg)}
-              className={`group relative flex cursor-pointer flex-col items-center justify-between overflow-hidden rounded-3xl border border-red-200/80 bg-gradient-to-br ${msg.accent} p-6 pt-14 text-center shadow-lg shadow-red-100/60 transition hover:border-red-300 hover:shadow-xl`}
+              animate={{
+                x: isShaking ? [0, -7, 7, -5, 5, 0] : 0,
+              }}
+              transition={{ duration: 0.45, delay: isShaking ? 0 : idx * 0.06 }}
+              whileHover={!isLocked ? { y: -6, scale: 1.02 } : undefined}
+              whileTap={!isLocked ? { scale: 0.98 } : undefined}
+              onClick={() => handleCardClick(msg, idx)}
+              className={`group relative flex cursor-pointer flex-col items-center justify-between overflow-hidden rounded-3xl border p-6 pt-14 text-center transition ${
+                isLocked
+                  ? "border-red-100 bg-white/65 opacity-75 shadow-sm"
+                  : isNextToOpen
+                    ? `border-2 border-red-400 bg-gradient-to-br ${msg.accent} shadow-xl shadow-red-200/70 ring-4 ring-red-100/70`
+                    : `border-red-200/80 bg-gradient-to-br ${msg.accent} shadow-lg shadow-red-100/60 hover:border-red-300 hover:shadow-xl`
+              }`}
             >
               {/* Airmail red & white top trim */}
-              <div className="airmail-border absolute inset-x-0 top-0 h-1.5 opacity-85" />
+              <div
+                className={`airmail-border absolute inset-x-0 top-0 h-1.5 ${
+                  isLocked ? "opacity-35" : "opacity-85"
+                }`}
+              />
 
               {/* Animated Envelope Flap on Card */}
               <motion.div
@@ -151,17 +207,38 @@ export function HeartfeltMessages() {
                 className="pointer-events-none absolute inset-x-0 top-1.5 h-16 bg-white/90 shadow-xs"
               />
 
-              {/* Red Wax Seal */}
+              {/* Letter Number Badge */}
+              <span className="absolute top-3.5 left-4 z-10 rounded-full border border-red-100 bg-white/90 px-2.5 py-0.5 text-[11px] font-bold text-red-500">
+                #{idx + 1}
+              </span>
+
+              {/* Seal / Lock Icon */}
               <motion.div
                 animate={
                   isOpening
                     ? { scale: 1.4, opacity: 0, rotate: 20 }
-                    : { scale: 1, opacity: 1, rotate: 0 }
+                    : isNextToOpen
+                      ? { scale: [1, 1.08, 1] }
+                      : { scale: 1, opacity: 1, rotate: 0 }
                 }
-                transition={{ duration: 0.35 }}
-                className={`relative z-10 flex h-12 w-12 items-center justify-center rounded-full border-2 border-white ${msg.sealColor} text-white shadow-md shadow-red-300/60 transition group-hover:scale-110`}
+                transition={
+                  isNextToOpen
+                    ? { duration: 1.8, repeat: Infinity }
+                    : { duration: 0.35 }
+                }
+                className={`relative z-10 flex h-12 w-12 items-center justify-center rounded-full border-2 border-white text-white shadow-md transition ${
+                  isLocked
+                    ? "bg-red-200 text-red-500 shadow-none"
+                    : `${msg.sealColor} shadow-red-300/60 group-hover:scale-110`
+                }`}
               >
-                <Heart className="h-5 w-5 fill-white" />
+                {isLocked ? (
+                  <Lock className="h-4 w-4" />
+                ) : isAlreadyRead ? (
+                  <Check className="h-5 w-5" />
+                ) : (
+                  <Heart className="h-5 w-5 fill-white" />
+                )}
               </motion.div>
 
               <div className="mt-5">
@@ -169,13 +246,37 @@ export function HeartfeltMessages() {
                   {msg.title}
                 </h3>
                 <p className="mt-1.5 text-xs font-medium text-[#7E4855]">
-                  {msg.subtitle}
+                  {lockedHintId === msg.id
+                    ? `Open letter #${openedCount + 1} first! ♡`
+                    : msg.subtitle}
                 </p>
               </div>
 
-              <span className="mt-5 inline-flex items-center gap-1.5 rounded-full border border-red-200 bg-white px-4 py-1.5 text-xs font-semibold text-red-600 shadow-xs transition group-hover:bg-red-500 group-hover:text-white">
-                <Sparkles className="h-3 w-3" />
-                Break Seal & Open
+              <span
+                className={`mt-5 inline-flex items-center gap-1.5 rounded-full border px-4 py-1.5 text-xs font-semibold shadow-xs transition ${
+                  isLocked
+                    ? "border-red-100 bg-red-50/70 text-[#8C4E5B]"
+                    : isNextToOpen
+                      ? "border-red-500 bg-red-500 text-white"
+                      : "border-red-200 bg-white text-red-600 group-hover:bg-red-500 group-hover:text-white"
+                }`}
+              >
+                {isLocked ? (
+                  <>
+                    <Lock className="h-3 w-3" />
+                    <span>Locked • Open #{openedCount + 1} Next</span>
+                  </>
+                ) : isAlreadyRead ? (
+                  <>
+                    <Check className="h-3 w-3" />
+                    <span>Read Again</span>
+                  </>
+                ) : (
+                  <>
+                    <Sparkles className="h-3 w-3" />
+                    <span>Break Seal & Open</span>
+                  </>
+                )}
               </span>
             </motion.button>
           );
@@ -189,7 +290,7 @@ export function HeartfeltMessages() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            onClick={() => setActiveMsg(null)}
+            onClick={() => setActiveIndex(null)}
             className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-[#2D1219]/75 p-4 backdrop-blur-md"
             role="dialog"
             aria-modal="true"
@@ -236,6 +337,7 @@ export function HeartfeltMessages() {
 
               {/* Sliding Crisp White Stationery Card */}
               <motion.div
+                key={activeMsg.id}
                 initial={{ y: 75, opacity: 0, scaleY: 0.7 }}
                 animate={{ y: 0, opacity: 1, scaleY: 1 }}
                 transition={{ duration: 0.55, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
@@ -244,32 +346,6 @@ export function HeartfeltMessages() {
                 <div className="stationery-paper relative rounded-[23px] p-6 sm:p-8">
                   {/* Classic red notebook margin line */}
                   <div className="pointer-events-none absolute top-0 bottom-0 left-7 hidden w-[1.5px] bg-red-300/60 sm:block" />
-
-                  {/* Ambient rising mini hearts */}
-                  {[
-                    { left: "14%", delay: 0 },
-                    { left: "48%", delay: 1.1 },
-                    { left: "82%", delay: 0.6 },
-                  ].map((h, i) => (
-                    <motion.div
-                      key={i}
-                      style={{ left: h.left, bottom: "18px" }}
-                      animate={{
-                        y: [0, -140],
-                        opacity: [0, 0.65, 0],
-                        scale: [0.7, 1.1, 0.8],
-                      }}
-                      transition={{
-                        duration: 3.4,
-                        repeat: Infinity,
-                        delay: h.delay,
-                        ease: "easeOut",
-                      }}
-                      className="pointer-events-none absolute"
-                    >
-                      <Heart className="h-4 w-4 fill-red-400/50 text-red-400" />
-                    </motion.div>
-                  ))}
 
                   <div className="relative z-10 sm:pl-4">
                     {/* Top Stamp & Close Header */}
@@ -280,7 +356,7 @@ export function HeartfeltMessages() {
                         </div>
                         <div>
                           <span className="block text-[10px] font-bold tracking-[0.2em] text-red-500 uppercase">
-                            Special Delivery ♡
+                            Letter #{activeIndex + 1} of {HEARTFELT_MESSAGES.length} ♡
                           </span>
                           <h3 className="font-display text-2xl font-semibold text-[#2D1219] sm:text-3xl">
                             {activeMsg.title}
@@ -290,7 +366,7 @@ export function HeartfeltMessages() {
 
                       <button
                         type="button"
-                        onClick={() => setActiveMsg(null)}
+                        onClick={() => setActiveIndex(null)}
                         aria-label="Close message popup"
                         className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-red-200 bg-white text-red-600 shadow-xs transition hover:bg-red-50"
                       >
@@ -335,13 +411,24 @@ export function HeartfeltMessages() {
                         </button>
                       </div>
 
-                      <button
-                        type="button"
-                        onClick={() => setActiveMsg(null)}
-                        className="cursor-pointer rounded-full bg-gradient-to-r from-red-500 to-rose-600 px-5 py-2 text-xs font-semibold text-white shadow-sm transition hover:opacity-95"
-                      >
-                        Tuck Back In ♡
-                      </button>
+                      {activeIndex < HEARTFELT_MESSAGES.length - 1 ? (
+                        <button
+                          type="button"
+                          onClick={handleOpenNextFromModal}
+                          className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-gradient-to-r from-red-500 to-rose-600 px-5 py-2 text-xs font-semibold text-white shadow-sm transition hover:opacity-95"
+                        >
+                          <span>Open Letter #{activeIndex + 2}</span>
+                          <ArrowRight className="h-3.5 w-3.5" />
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => setActiveIndex(null)}
+                          className="cursor-pointer rounded-full bg-gradient-to-r from-red-500 to-rose-600 px-5 py-2 text-xs font-semibold text-white shadow-sm transition hover:opacity-95"
+                        >
+                          Tuck Back In ♡
+                        </button>
+                      )}
                     </div>
                   </div>
                 </div>
