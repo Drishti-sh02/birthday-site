@@ -17,11 +17,8 @@ import { recordMilestone } from "../utils/activityStore";
 
 function computeFriendshipTime() {
   const now = new Date();
-  const start = new Date(`${SITE_CONFIG.friendshipStartDate}T00:00:00`);
-  const diffMs = Math.max(0, now.getTime() - start.getTime());
-
-  const totalDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
-  const totalHours = Math.floor(diffMs / (1000 * 60 * 60));
+  const totalDays = SITE_CONFIG.friendshipDays ?? 7035;
+  const totalHours = totalDays * 24 + now.getHours();
   const years = Math.floor(totalDays / 365.25);
 
   const hoursToday = now.getHours();

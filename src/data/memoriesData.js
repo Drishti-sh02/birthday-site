@@ -19,7 +19,8 @@ export const SITE_CONFIG = {
   senderName: "Always your person ♡",
   // Set to your bestie's birthday in YYYY-MM-DD (or leave as today's date to show Birthday Celebration mode)
   birthdayDate: new Date().toISOString().split("T")[0],
-  // Date your friendship started (used for the live "Days of Friendship" counter — 2007-09-10 = 7,035 days on 2026-12-14)
+  // Fixed milestone day count displayed across the site (and friendshipStartDate for reference)
+  friendshipDays: 7035,
   friendshipStartDate: "2007-09-10",
   openingHeading: "To My Favourite Human, Happy Birthday! ♡",
   openingSubtitle:
@@ -64,7 +65,7 @@ export const PHOTO_MEMORIES = [
     id: "photo-1",
     src: "/photos/childhood-m1.jpg",
     caption: "Our little childhood selves ♡",
-    note: "Look at us back then—little did we know we were starting a friendship that would last 7,035+ days and counting.",
+    note: "Look at us back then—little did we know we were starting a friendship that would last 7,035 days and counting.",
     date: "Childhood Memories",
     location: "Where It All Started",
     rotation: -3.5,
@@ -159,8 +160,8 @@ export const REEL_VIDEOS = [
 
 export const FEATURE_MOVIE = {
   id: "feature-movie-1",
-  src: "/videos/v1.mp4",
-  poster: "/videos/v1-poster.jpg",
+  src: "/videos/F2.mp4",
+  poster: undefined,
   eyebrow: "Now Showing • Feature Film",
   heading: "If I Could Keep One Thing Forever, It'd Be Us ♡",
   subtitle:
@@ -363,10 +364,10 @@ export const SECRET_SURPRISE = {
 
 export const BOUQUET_DATA = {
   buttonText: "Open Your Bouquet 💐",
-  tagTitle: "Freshly Picked For You",
-  heading: "A Forever Bouquet ♡",
-  note: "Because real flowers eventually fade, I wrapped you a red & white bouquet that stays blooming whenever you open this page. You deserve all the roses in the world today.",
-  signature: "Picked with love, just for you ♥",
+  tagTitle: "20th Birthday Blooms • Just For You",
+  heading: "A Bouquet For My Forever Girl ♡",
+  note: "You know how much you love flowers, so here is a little bouquet wrapped with 7,035 days of memories, stupid laughs, secrets, and endless love. Every petal is a thank you for always being my safe place, my sister by heart, and my favourite human.",
+  signature: "Wrapped with all my love, Your D. ♥",
 };
 
 export const MESSAGE_CARD_DATA = {
