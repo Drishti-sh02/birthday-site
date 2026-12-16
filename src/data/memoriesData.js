@@ -24,7 +24,7 @@ export const SITE_CONFIG = {
   friendshipStartDate: "2007-09-10",
   openingHeading: "To My Favourite Human, Happy Birthday! ♡",
   openingSubtitle:
-    "A little corner of the internet, made with lots of love, just for you.",
+    "Twenty years of you being my favourite human—I saved our giggles, memories & a whole lot of love right here for you. ♡",
   openingButtonText: "Open Your Surprise 🎁",
 };
 

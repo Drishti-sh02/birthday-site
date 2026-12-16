@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import confetti from "canvas-confetti";
-import { ArrowUp, Heart, Sparkles } from "lucide-react";
+import { ArrowUp } from "lucide-react";
 import { PHOTO_MEMORIES } from "./data/memoriesData";
 import { FloatingDecorations } from "./components/FloatingDecorations";
 import { OpeningScreen } from "./components/OpeningScreen";
@@ -15,7 +14,6 @@ import { ReasonsSection } from "./components/ReasonsSection";
 import { PlaylistPuzzleSection } from "./components/PlaylistPuzzleSection";
 import { FinalLetterSection } from "./components/FinalLetterSection";
 import { SendMeMessageCard } from "./components/SendMeMessageCard";
-import { SecretSurpriseModal } from "./components/SecretSurpriseModal";
 import { BouquetModal } from "./components/BouquetModal";
 import { AdminDashboard } from "./components/AdminDashboard";
 import { hydrateActivityFromDb, recordMilestone } from "./utils/activityStore";
@@ -34,10 +32,6 @@ export function App() {
 
   // Happiness jar trigger ref so Navbar button can also trigger it
   const happinessTriggerRef = useRef(null);
-
-  // Secret 5-tap heart surprise state
-  const [secretClicks, setSecretClicks] = useState(0);
-  const [secretUnlocked, setSecretUnlocked] = useState(false);
 
   useEffect(() => {
     hydrateActivityFromDb();
@@ -78,23 +72,6 @@ export function App() {
   const handleOpenBouquet = () => {
     setBouquetOpen(true);
     recordMilestone("bouquetOpenedAt");
-  };
-
-  const handleSecretHeartTap = () => {
-    const next = secretClicks + 1;
-    if (next >= 5) {
-      setSecretClicks(0);
-      setSecretUnlocked(true);
-      recordMilestone("unlockedSecretAt");
-      confetti({
-        particleCount: 90,
-        spread: 80,
-        origin: { y: 0.75 },
-        colors: ["#E11D48", "#DC2626", "#FFFFFF", "#FDA4AF"],
-      });
-    } else {
-      setSecretClicks(next);
-    }
   };
 
   const exitAdmin = () => {
@@ -156,51 +133,26 @@ export function App() {
 
             <SendMeMessageCard />
 
-            {/* Footer with Secret 5-Tap Heart */}
-            <footer className="mx-auto max-w-4xl px-4 pt-4 pb-10 text-center">
-              <div className="rounded-3xl border border-red-200/80 bg-white/85 px-6 py-6 shadow-sm backdrop-blur-sm">
-                <p className="font-hand text-2xl text-[#2D1219]">
-                  Made with every bit of love, memories & inside jokes ♡
-                </p>
+            {/* Cursive Calligraphy Happy Birthday Closing Note directly on background */}
+            <footer className="mx-auto max-w-4xl px-4 pt-6 pb-14 text-center">
+              <p className="font-script text-4xl font-semibold text-red-600/90 sm:text-5xl">
+                Happy Birthday Once Again, My Chulbul ♡
+              </p>
+              <p className="font-script mt-2 text-2xl text-[#6B3A46] sm:text-3xl">
+                Here&apos;s to growing up side by side, endless laughs, and a lifetime of us ♥
+              </p>
 
-                <div className="mt-3 flex flex-wrap items-center justify-center gap-2 text-xs text-[#7E4855]">
-                  <span>Psst... tap this little heart 5 times for a secret:</span>
-                  <motion.button
-                    type="button"
-                    whileTap={{ scale: 1.35 }}
-                    onClick={handleSecretHeartTap}
-                    aria-label="Secret heart easter egg"
-                    className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-red-200 bg-red-50 px-2.5 py-1 text-red-600 transition hover:bg-red-100"
-                  >
-                    <Heart className="h-4 w-4 fill-red-500 text-red-600" />
-                    {secretClicks > 0 && (
-                      <span className="font-semibold">{secretClicks}/5</span>
-                    )}
-                  </motion.button>
-                  {secretUnlocked && (
-                    <button
-                      type="button"
-                      onClick={() => setSecretUnlocked(true)}
-                      className="inline-flex cursor-pointer items-center gap-1 font-medium text-red-600 underline underline-offset-2"
-                    >
-                      <Sparkles className="h-3 w-3" />
-                      View secret coupon again
-                    </button>
-                  )}
-                </div>
-
-                {/* Discreet owner-only double-click dot */}
-                <button
-                  type="button"
-                  onDoubleClick={() => {
-                    window.location.hash = "admin";
-                    setIsAdminRoute(true);
-                  }}
-                  title=" "
-                  aria-label="Private corner"
-                  className="mx-auto mt-3 block h-2 w-2 rounded-full bg-red-200/50 opacity-40 transition hover:opacity-80"
-                />
-              </div>
+              {/* Discreet owner-only double-click dot */}
+              <button
+                type="button"
+                onDoubleClick={() => {
+                  window.location.hash = "admin";
+                  setIsAdminRoute(true);
+                }}
+                title=" "
+                aria-label="Private corner"
+                className="mx-auto mt-4 block h-2 w-2 rounded-full bg-red-200/50 opacity-40 transition hover:opacity-80"
+              />
             </footer>
           </motion.main>
         )}
@@ -212,11 +164,6 @@ export function App() {
         currentIndex={lightboxIndex}
         onClose={() => setLightboxIndex(null)}
         onNavigate={(idx) => setLightboxIndex(idx)}
-      />
-
-      <SecretSurpriseModal
-        isOpen={secretUnlocked}
-        onClose={() => setSecretUnlocked(false)}
       />
 
       <BouquetModal
