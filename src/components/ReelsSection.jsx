@@ -112,18 +112,6 @@ function ReelCard({ reel, isActive, onSelect }) {
         className="h-full w-full object-cover"
       />
 
-      {/* Top gradient & date/tag pills */}
-      <div className="pointer-events-none absolute inset-x-0 top-0 bg-gradient-to-b from-black/55 via-black/15 to-transparent p-4">
-        <div className="flex items-center justify-between gap-2">
-          <span className="rounded-full bg-red-500/85 px-3 py-1 text-[11px] font-semibold text-white backdrop-blur-md">
-            {reel.tag}
-          </span>
-          <span className="text-[11px] font-medium text-white/95">
-            {reel.date}
-          </span>
-        </div>
-      </div>
-
       {/* Center Play/Pause indicator when paused */}
       {!isPlaying && (
         <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/15">
@@ -133,13 +121,9 @@ function ReelCard({ reel, isActive, onSelect }) {
         </div>
       )}
 
-      {/* Bottom gradient, caption, controls & progress bar */}
-      <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 via-black/35 to-transparent p-4 pt-12">
-        <p className="font-hand text-2xl leading-snug text-white drop-shadow-sm">
-          {reel.caption}
-        </p>
-
-        <div className="mt-3 flex items-center gap-2">
+      {/* Bottom controls & progress bar */}
+      <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent p-4 pt-10">
+        <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={togglePlay}

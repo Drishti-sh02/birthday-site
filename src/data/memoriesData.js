@@ -162,9 +162,9 @@ export const FEATURE_MOVIE = {
   src: "/videos/v1.mp4",
   poster: "/videos/v1-poster.jpg",
   eyebrow: "Now Showing • Feature Film",
-  heading: "Our Friendship: The Movie 🎥",
+  heading: "If I Could Keep One Thing Forever, It'd Be Us ♡",
   subtitle:
-    "Grab your snacks, hit play, and watch our favourite chapters unfold on the big screen.",
+    "Through every phase, every little adventure and every version of ourselves, I'm so glad I've had you.",
   title: "Starring: Us Against The World",
   caption:
     "Every laugh, late-night drive, sunset walk, and candid snapshot stitched into one little film just for you.",
