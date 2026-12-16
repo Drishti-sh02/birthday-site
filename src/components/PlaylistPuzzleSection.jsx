@@ -30,7 +30,7 @@ function createShuffledBoard() {
   return arr;
 }
 
-export function PlaylistPuzzleSection() {
+export function PlaylistPuzzleSection({ hasOpenedPlaylist, onOpenPlaylist }) {
   const [tiles, setTiles] = useState(createShuffledBoard);
   const [selectedSlot, setSelectedSlot] = useState(null);
   const [moves, setMoves] = useState(0);
@@ -296,12 +296,19 @@ export function PlaylistPuzzleSection() {
                     href={PLAYLIST_PUZZLE.spotifyUrl}
                     target="_blank"
                     rel="noopener noreferrer"
+                    onClick={() => onOpenPlaylist?.()}
                     className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#1DB954] px-6 py-3.5 text-sm font-bold text-white shadow-lg shadow-emerald-200 transition hover:scale-[1.02] hover:bg-[#1aa34a]"
                   >
                     <Heart className="h-4 w-4 fill-white" />
                     <span>Open Spotify Playlist</span>
                     <ExternalLink className="h-4 w-4" />
                   </a>
+
+                  {hasOpenedPlaylist && (
+                    <p className="mt-3 text-center text-xs font-semibold text-emerald-700 md:text-left">
+                      ✓ Final Birthday Letter below is now unlocked! ♥
+                    </p>
+                  )}
                 </motion.div>
               )}
             </AnimatePresence>

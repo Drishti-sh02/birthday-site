@@ -29,6 +29,7 @@ export function App() {
   const [entered, setEntered] = useState(false);
   const [lightboxIndex, setLightboxIndex] = useState(null);
   const [bouquetOpen, setBouquetOpen] = useState(false);
+  const [hasOpenedPlaylist, setHasOpenedPlaylist] = useState(false);
   const [showBackToTop, setShowBackToTop] = useState(false);
 
   // Happiness jar trigger ref so Navbar button can also trigger it
@@ -146,9 +147,12 @@ export function App() {
 
             <ReasonsSection />
 
-            <PlaylistPuzzleSection />
+            <PlaylistPuzzleSection
+              hasOpenedPlaylist={hasOpenedPlaylist}
+              onOpenPlaylist={() => setHasOpenedPlaylist(true)}
+            />
 
-            <FinalLetterSection />
+            <FinalLetterSection isLocked={!hasOpenedPlaylist} />
 
             <SendMeMessageCard />
 

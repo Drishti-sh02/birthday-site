@@ -1,13 +1,15 @@
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import confetti from "canvas-confetti";
-import { Heart, PartyPopper, Sparkles, X } from "lucide-react";
+import { Heart, Lock, PartyPopper, Sparkles, X } from "lucide-react";
 import { FINAL_LETTER } from "../data/memoriesData";
 import { recordMilestone } from "../utils/activityStore";
 
-export function FinalLetterSection() {
+export function FinalLetterSection({ isLocked = false }) {
   const [isOpen, setIsOpen] = useState(false);
   const [extraHearts, setExtraHearts] = useState([]);
+  const [shakeLocked, setShakeLocked] = useState(false);
+  const [lockedHint, setLockedHint] = useState(false);
 
   const fireCelebrationConfetti = () => {
     confetti({
@@ -32,6 +34,16 @@ export function FinalLetterSection() {
   };
 
   const handleOpenLetter = () => {
+    if (isLocked) {
+      setShakeLocked(true);
+      setLockedHint(true);
+      setTimeout(() => setShakeLocked(false), 450);
+      setTimeout(() => setLockedHint(false), 3000);
+      document
+        .getElementById("playlist-puzzle")
+        ?.scrollIntoView({ behavior: "smooth" });
+      return;
+    }
     setIsOpen(true);
     recordMilestone("openedFinalLetterAt");
     setTimeout(() => {
@@ -71,13 +83,16 @@ export function FinalLetterSection() {
             {FINAL_LETTER.heading}
           </h2>
           <p className="mx-auto mt-3 max-w-md text-sm text-[#6B3A46] sm:text-base">
-            I tucked the biggest letter right here at the end. Break the ruby seal and unfold it whenever you're ready.
+            {isLocked
+              ? "This final letter is sealed until you solve the photo puzzle and open our Spotify playlist above."
+              : "I tucked the biggest letter right here at the end. Break the ruby seal and unfold it whenever you're ready."}
           </p>
 
           {/* Large White & Red Satin Ribbon Keepsake Envelope */}
           <div className="mt-9 flex justify-center">
             <motion.div
-              whileHover={{ y: -6, scale: 1.03 }}
+              animate={shakeLocked ? { x: [0, -8, 8, -6, 6, 0] } : undefined}
+              whileHover={!isLocked ? { y: -6, scale: 1.03 } : undefined}
               whileTap={{ scale: 0.98 }}
               onClick={handleOpenLetter}
               role="button"
@@ -85,7 +100,9 @@ export function FinalLetterSection() {
               onKeyDown={(e) => {
                 if (e.key === "Enter" || e.key === " ") handleOpenLetter();
               }}
-              className="relative h-44 w-72 cursor-pointer sm:h-52 sm:w-88"
+              className={`relative h-44 w-72 cursor-pointer sm:h-52 sm:w-88 ${
+                isLocked ? "opacity-80" : ""
+              }`}
             >
               <div className="airmail-border absolute inset-0 rounded-2xl p-[4px] shadow-xl shadow-red-200/60">
                 <div className="h-full w-full rounded-[13px] bg-white" />
@@ -104,8 +121,18 @@ export function FinalLetterSection() {
                 className="absolute inset-x-[4px] top-[4px] h-[calc(100%-8px)] rounded-t-xl border-t border-red-100 bg-gradient-to-b from-white to-[#FFF0F2]"
                 style={{ clipPath: "polygon(0 0, 100% 0, 50% 60%)" }}
               />
-              <div className="absolute top-[55%] left-1/2 flex h-14 w-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-white bg-gradient-to-br from-red-500 via-rose-600 to-red-700 text-white shadow-lg shadow-red-300/60">
-                <Heart className="h-6 w-6 fill-white" />
+              <div
+                className={`absolute top-[55%] left-1/2 flex h-14 w-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-white text-white shadow-lg ${
+                  isLocked
+                    ? "bg-red-300 shadow-red-200"
+                    : "bg-gradient-to-br from-red-500 via-rose-600 to-red-700 shadow-red-300/60"
+                }`}
+              >
+                {isLocked ? (
+                  <Lock className="h-5 w-5" />
+                ) : (
+                  <Heart className="h-6 w-6 fill-white" />
+                )}
               </div>
             </motion.div>
           </div>
@@ -115,10 +142,25 @@ export function FinalLetterSection() {
             onClick={handleOpenLetter}
             whileHover={{ scale: 1.04, y: -2 }}
             whileTap={{ scale: 0.97 }}
-            className="mt-8 inline-flex cursor-pointer items-center gap-2 rounded-full bg-gradient-to-r from-red-500 via-rose-600 to-red-600 px-8 py-4 text-base font-semibold text-white shadow-lg shadow-red-300/60 transition hover:shadow-xl"
+            className={`mt-8 inline-flex cursor-pointer items-center gap-2 rounded-full px-8 py-4 text-base font-semibold shadow-lg transition ${
+              isLocked
+                ? "border-2 border-red-200 bg-red-50 text-red-600 shadow-red-100 hover:bg-red-100"
+                : "bg-gradient-to-r from-red-500 via-rose-600 to-red-600 text-white shadow-red-300/60 hover:shadow-xl"
+            }`}
           >
-            <span>{FINAL_LETTER.buttonText}</span>
+            {isLocked && <Lock className="h-4 w-4" />}
+            <span>
+              {isLocked
+                ? "Open Spotify Playlist Above to Unlock 🔒"
+                : FINAL_LETTER.buttonText}
+            </span>
           </motion.button>
+
+          {lockedHint && (
+            <p className="mt-3 text-xs font-semibold text-red-500">
+              Solve the photo puzzle & open the Spotify playlist first! ♡
+            </p>
+          )}
         </div>
       </motion.div>
 
