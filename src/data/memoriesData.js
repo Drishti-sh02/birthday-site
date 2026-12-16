@@ -386,7 +386,7 @@ export const MESSAGE_CARD_DATA = {
 
 export const PLAYLIST_PUZZLE = {
   eyebrow: "Little Challenge • Secret Link",
-  heading: "Unlock Our Birthday Playlist 🎧",
+  heading: "Unlock Our Secret Mixtape 🎧",
   subtitle:
     "Put our photo puzzle back together to unlock the Spotify playlist I made just for you.",
   image: "/photos/P1.jpeg",
