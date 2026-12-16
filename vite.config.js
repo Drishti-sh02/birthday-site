@@ -13,6 +13,7 @@ const DEFAULT_DB = {
   flippedReasons: [],
   reactions: [],
   replies: [],
+  deletedReplyIds: [],
   milestones: {
     openedSurpriseAt: null,
     bouquetOpenedAt: null,
@@ -30,6 +31,9 @@ function readDb() {
     return {
       ...structuredClone(DEFAULT_DB),
       ...parsed,
+      deletedReplyIds: Array.isArray(parsed.deletedReplyIds)
+        ? parsed.deletedReplyIds
+        : [],
       milestones: {
         ...DEFAULT_DB.milestones,
         ...(parsed.milestones || {}),
@@ -45,11 +49,19 @@ function writeDb(data) {
   fs.writeFileSync(DB_FILE, JSON.stringify(data, null, 2), "utf8");
 }
 
-function mergeUniqueById(primary = [], secondary = []) {
+function mergeUniqueById(primary = [], secondary = [], excludedIds = new Set()) {
   const map = new Map();
   for (const item of [...primary, ...secondary]) {
-    if (item && item.id && !map.has(item.id)) {
+    if (!item || !item.id || excludedIds.has(item.id)) continue;
+    const prev = map.get(item.id);
+    if (!prev) {
       map.set(item.id, item);
+    } else {
+      const prevStamp = String(prev.updatedAt || prev.createdAt || "");
+      const nextStamp = String(item.updatedAt || item.createdAt || "");
+      if (nextStamp > prevStamp) {
+        map.set(item.id, item);
+      }
     }
   }
   return Array.from(map.values()).sort((a, b) =>
@@ -79,7 +91,50 @@ function attachDbMiddleware(middlewares) {
           const incoming = JSON.parse(body || "{}");
           const current = readDb();
 
-          // Append-only merge for replies, reactions, letters, reasons & milestones
+          // Explicit note edit
+          if (incoming.action === "update_reply" && incoming.id) {
+            const updatedReplies = current.replies.map((r) =>
+              r.id === incoming.id
+                ? {
+                    ...r,
+                    message: incoming.message ?? r.message,
+                    mood: incoming.mood ?? r.mood,
+                    author: incoming.author ?? r.author,
+                    updatedAt: incoming.updatedAt || new Date().toISOString(),
+                  }
+                : r
+            );
+            const next = { ...current, replies: updatedReplies };
+            writeDb(next);
+            res.statusCode = 200;
+            res.end(JSON.stringify({ mode: "local-disk", data: next }));
+            return;
+          }
+
+          // Explicit note delete
+          if (incoming.action === "delete_reply" && incoming.id) {
+            const deletedSet = new Set([
+              ...(current.deletedReplyIds || []),
+              incoming.id,
+            ]);
+            const next = {
+              ...current,
+              deletedReplyIds: Array.from(deletedSet),
+              replies: current.replies.filter((r) => r.id !== incoming.id),
+            };
+            writeDb(next);
+            res.statusCode = 200;
+            res.end(JSON.stringify({ mode: "local-disk", data: next }));
+            return;
+          }
+
+          const deletedSet = new Set([
+            ...(current.deletedReplyIds || []),
+            ...(Array.isArray(incoming.deletedReplyIds)
+              ? incoming.deletedReplyIds
+              : []),
+          ]);
+
           const merged = {
             likedPhotos: Array.isArray(incoming.likedPhotos)
               ? incoming.likedPhotos
@@ -96,7 +151,12 @@ function attachDbMiddleware(middlewares) {
               current.flippedReasons
             ),
             reactions: mergeUniqueById(incoming.reactions, current.reactions),
-            replies: mergeUniqueById(incoming.replies, current.replies),
+            replies: mergeUniqueById(
+              incoming.replies,
+              current.replies,
+              deletedSet
+            ),
+            deletedReplyIds: Array.from(deletedSet),
             milestones: {
               openedSurpriseAt:
                 current.milestones.openedSurpriseAt ||

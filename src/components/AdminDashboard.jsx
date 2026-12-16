@@ -368,15 +368,21 @@ export function AdminDashboard({ onExit }) {
                       >
                         <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                           <span className="rounded-full bg-red-500 px-3 py-0.5 font-semibold text-white">
-                            Saved Note 💌
+                            {msg.mood ? `${msg.mood}` : "Saved Note 💌"}
+                            {msg.updatedAt ? " • edited" : ""}
                           </span>
                           <span className="text-[#8C4E5B]">
-                            {formatTimestamp(msg.createdAt)}
+                            {formatTimestamp(msg.updatedAt || msg.createdAt)}
                           </span>
                         </div>
                         <p className="font-hand mt-3 text-2xl leading-snug text-[#2D1219]">
                           “{msg.message}”
                         </p>
+                        {msg.author && (
+                          <p className="font-script mt-1 text-right text-lg text-red-600">
+                            — {msg.author} ♡
+                          </p>
+                        )}
                       </div>
                     ))}
                   </div>

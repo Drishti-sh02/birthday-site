@@ -1,5 +1,5 @@
 -- Run this SQL once in your Supabase SQL Editor to enable permanent cloud persistence across all devices.
--- Notice: Only INSERT and SELECT policies are granted (no DELETE policy), so replies cannot be deleted!
+-- Other events are append-only; direct notes ("Leave Me a Little Note") can be edited or deleted by her.
 
 create table if not exists public.birthday_events (
   id text primary key,
@@ -26,3 +26,18 @@ create policy "Allow public insert birthday events"
   for insert
   to anon, authenticated
   with check (true);
+
+drop policy if exists "Allow public update direct notes" on public.birthday_events;
+create policy "Allow public update direct notes"
+  on public.birthday_events
+  for update
+  to anon, authenticated
+  using (target_type = 'direct-message')
+  with check (target_type = 'direct-message');
+
+drop policy if exists "Allow public delete direct notes" on public.birthday_events;
+create policy "Allow public delete direct notes"
+  on public.birthday_events
+  for delete
+  to anon, authenticated
+  using (target_type = 'direct-message');

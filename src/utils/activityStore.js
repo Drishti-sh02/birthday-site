@@ -11,8 +11,9 @@ const DEFAULT_STATE = {
   likedReels: [],
   openedLetters: [],
   flippedReasons: [],
-  reactions: [], // { id, targetType, targetId, targetTitle, emoji, createdAt }
-  replies: [], // { id, targetType, targetId, targetTitle, message, createdAt }
+  reactions: [],
+  replies: [],
+  deletedReplyIds: [],
   milestones: {
     openedSurpriseAt: null,
     bouquetOpenedAt: null,
@@ -35,6 +36,9 @@ export function getStorageMode() {
 }
 
 function normalizeState(raw) {
+  const deletedSet = new Set(
+    Array.isArray(raw?.deletedReplyIds) ? raw.deletedReplyIds : []
+  );
   return {
     ...structuredClone(DEFAULT_STATE),
     ...(raw || {}),
@@ -45,7 +49,10 @@ function normalizeState(raw) {
       ? raw.flippedReasons
       : [],
     reactions: Array.isArray(raw?.reactions) ? raw.reactions : [],
-    replies: Array.isArray(raw?.replies) ? raw.replies : [],
+    replies: Array.isArray(raw?.replies)
+      ? raw.replies.filter((r) => r && !deletedSet.has(r.id))
+      : [],
+    deletedReplyIds: Array.from(deletedSet),
     milestones: {
       ...DEFAULT_STATE.milestones,
       ...(raw?.milestones || {}),
@@ -53,11 +60,19 @@ function normalizeState(raw) {
   };
 }
 
-function mergeUniqueById(primary = [], secondary = []) {
+function mergeUniqueById(primary = [], secondary = [], excludedIds = new Set()) {
   const map = new Map();
   for (const item of [...primary, ...secondary]) {
-    if (item && item.id && !map.has(item.id)) {
+    if (!item || !item.id || excludedIds.has(item.id)) continue;
+    const prev = map.get(item.id);
+    if (!prev) {
       map.set(item.id, item);
+    } else {
+      const prevStamp = String(prev.updatedAt || prev.createdAt || "");
+      const nextStamp = String(item.updatedAt || item.createdAt || "");
+      if (nextStamp > prevStamp) {
+        map.set(item.id, item);
+      }
     }
   }
   return Array.from(map.values()).sort((a, b) =>
@@ -68,24 +83,27 @@ function mergeUniqueById(primary = [], secondary = []) {
 function mergeStates(localState, remoteState) {
   const a = normalizeState(localState);
   const b = normalizeState(remoteState);
+  const deletedSet = new Set([...a.deletedReplyIds, ...b.deletedReplyIds]);
+
   return {
     likedPhotos: mergeUniqueById(a.likedPhotos, b.likedPhotos),
     likedReels: mergeUniqueById(a.likedReels, b.likedReels),
     openedLetters: mergeUniqueById(a.openedLetters, b.openedLetters),
     flippedReasons: mergeUniqueById(a.flippedReasons, b.flippedReasons),
     reactions: mergeUniqueById(a.reactions, b.reactions),
-    replies: mergeUniqueById(a.replies, b.replies),
+    replies: mergeUniqueById(a.replies, b.replies, deletedSet),
+    deletedReplyIds: Array.from(deletedSet),
     milestones: {
       openedSurpriseAt:
         a.milestones.openedSurpriseAt || b.milestones.openedSurpriseAt || null,
       bouquetOpenedAt:
         a.milestones.bouquetOpenedAt || b.milestones.bouquetOpenedAt || null,
-      unlockedSecretAt:
-        a.milestones.unlockedSecretAt || b.milestones.unlockedSecretAt || null,
       playlistUnlockedAt:
         a.milestones.playlistUnlockedAt ||
         b.milestones.playlistUnlockedAt ||
         null,
+      unlockedSecretAt:
+        a.milestones.unlockedSecretAt || b.milestones.unlockedSecretAt || null,
       openedFinalLetterAt:
         a.milestones.openedFinalLetterAt ||
         b.milestones.openedFinalLetterAt ||
@@ -98,7 +116,6 @@ function mergeStates(localState, remoteState) {
   };
 }
 
-// IndexedDB mirror so clearing localStorage alone doesn't wipe saved replies
 function openIdb() {
   return new Promise((resolve, reject) => {
     if (typeof indexedDB === "undefined") {
@@ -173,7 +190,6 @@ function buildStateFromSupabaseRows(rows = []) {
   const photoLikeMap = new Map();
   const reelLikeMap = new Map();
 
-  // Process chronologically oldest -> newest so latest toggle wins for likes
   const sorted = [...rows].sort((a, b) =>
     String(a.created_at || "").localeCompare(String(b.created_at || ""))
   );
@@ -190,6 +206,9 @@ function buildStateFromSupabaseRows(rows = []) {
           targetId: row.target_id,
           targetTitle: row.target_title,
           message: p.message || "",
+          mood: p.mood || "",
+          author: p.author || "",
+          updatedAt: p.updatedAt || null,
           createdAt,
         });
         break;
@@ -289,20 +308,18 @@ async function insertSupabaseEvent(eventPayload) {
       body: JSON.stringify(row),
     });
   } catch {
-    // Ignore transient network errors; local snapshot remains safe
+    // Ignore transient network errors
   }
 }
 
 export async function hydrateActivityFromDb() {
   let merged = loadActivity();
 
-  // 1. Restore from IndexedDB if localStorage was wiped
   const idbData = await readIdbState();
   if (idbData) {
     merged = mergeStates(merged, idbData);
   }
 
-  // 2. Pull from Supabase Cloud DB if configured
   if (hasSupabaseConfig()) {
     try {
       const baseUrl = DATABASE_CONFIG.supabaseUrl.replace(/\/+$/, "");
@@ -323,10 +340,9 @@ export async function hydrateActivityFromDb() {
         currentDbMode = "supabase";
       }
     } catch {
-      // Fallback to local disk / IDB
+      // Fallback
     }
   } else {
-    // 3. Pull from Local Disk DB (/api/activity -> database/db.json) when running locally
     try {
       const res = await fetch("/api/activity", { cache: "no-store" });
       if (res.ok) {
@@ -334,7 +350,6 @@ export async function hydrateActivityFromDb() {
         if (json?.data) {
           merged = mergeStates(json.data, merged);
           currentDbMode = "local-disk";
-          // Push back any browser-only items so disk DB stays 100% synced
           fetch("/api/activity", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
@@ -343,7 +358,7 @@ export async function hydrateActivityFromDb() {
         }
       }
     } catch {
-      // Static deploy without local disk API or Supabase keys
+      // Static deploy without local disk API
     }
   }
 
@@ -356,7 +371,6 @@ function saveAndSync(nextState, eventPayload) {
   const normalized = normalizeState(nextState);
   writeLocalSnapshot(normalized);
 
-  // Persist to Local Disk DB (/api/activity) if running on dev/preview server
   fetch("/api/activity", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -369,12 +383,10 @@ function saveAndSync(nextState, eventPayload) {
     })
     .catch(() => {});
 
-  // Persist to Supabase Cloud DB if configured
   if (hasSupabaseConfig() && eventPayload) {
     insertSupabaseEvent(eventPayload);
   }
 
-  // Optional custom webhook forwarder
   if (ADMIN_CONFIG.webhookUrl && eventPayload) {
     fetch(ADMIN_CONFIG.webhookUrl, {
       method: "POST",
@@ -382,12 +394,6 @@ function saveAndSync(nextState, eventPayload) {
       body: JSON.stringify({
         event: eventPayload,
         timestamp: new Date().toISOString(),
-        summary: {
-          totalReplies: normalized.replies.length,
-          totalReactions: normalized.reactions.length,
-          likedPhotos: normalized.likedPhotos.length,
-          likedReels: normalized.likedReels.length,
-        },
       }),
     }).catch(() => {});
   }
@@ -396,87 +402,14 @@ function saveAndSync(nextState, eventPayload) {
   return normalized;
 }
 
-export function togglePhotoLike(photo) {
-  const state = loadActivity();
-  const exists = state.likedPhotos.some((p) => p.id === photo.id);
-  const createdAt = new Date().toISOString();
-  const likedPhotos = exists
-    ? state.likedPhotos.filter((p) => p.id !== photo.id)
-    : [
-        {
-          id: photo.id,
-          title: photo.caption,
-          src: photo.src,
-          createdAt,
-        },
-        ...state.likedPhotos,
-      ];
-  return saveAndSync(
-    { ...state, likedPhotos },
-    {
-      type: exists ? "photo_unliked" : "photo_liked",
-      targetType: "photo",
-      targetId: photo.id,
-      targetTitle: photo.caption,
-      payload: { src: photo.src },
-      createdAt,
-    }
-  );
-}
-
-export function toggleReelLike(reel) {
-  const state = loadActivity();
-  const exists = state.likedReels.some((r) => r.id === reel.id);
-  const createdAt = new Date().toISOString();
-  const likedReels = exists
-    ? state.likedReels.filter((r) => r.id !== reel.id)
-    : [
-        {
-          id: reel.id,
-          title: reel.caption,
-          poster: reel.poster,
-          createdAt,
-        },
-        ...state.likedReels,
-      ];
-  return saveAndSync(
-    { ...state, likedReels },
-    {
-      type: exists ? "reel_unliked" : "reel_liked",
-      targetType: "reel",
-      targetId: reel.id,
-      targetTitle: reel.caption,
-      payload: { poster: reel.poster },
-      createdAt,
-    }
-  );
-}
-
-export function addReaction({ targetType, targetId, targetTitle, emoji }) {
-  const state = loadActivity();
-  const entry = {
-    id: `rx-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-    targetType,
-    targetId,
-    targetTitle,
-    emoji,
-    createdAt: new Date().toISOString(),
-  };
-  return saveAndSync(
-    { ...state, reactions: [entry, ...state.reactions] },
-    {
-      id: entry.id,
-      type: "reaction",
-      targetType,
-      targetId,
-      targetTitle,
-      payload: { emoji },
-      createdAt: entry.createdAt,
-    }
-  );
-}
-
-export function addReply({ targetType, targetId, targetTitle, message }) {
+export function addReply({
+  targetType,
+  targetId,
+  targetTitle,
+  message,
+  mood = "",
+  author = "",
+}) {
   const trimmed = message.trim();
   if (!trimmed) return loadActivity();
   const state = loadActivity();
@@ -486,6 +419,8 @@ export function addReply({ targetType, targetId, targetTitle, message }) {
     targetId,
     targetTitle,
     message: trimmed,
+    mood,
+    author,
     createdAt: new Date().toISOString(),
   };
   return saveAndSync(
@@ -496,10 +431,93 @@ export function addReply({ targetType, targetId, targetTitle, message }) {
       targetType,
       targetId,
       targetTitle,
-      payload: { message: trimmed },
+      payload: { message: trimmed, mood, author },
       createdAt: entry.createdAt,
     }
   );
+}
+
+export function updateReply(id, { message, mood, author }) {
+  const trimmed = message.trim();
+  if (!trimmed) return loadActivity();
+  const state = loadActivity();
+  const updatedAt = new Date().toISOString();
+  const replies = state.replies.map((r) =>
+    r.id === id
+      ? {
+          ...r,
+          message: trimmed,
+          mood: mood ?? r.mood,
+          author: author ?? r.author,
+          updatedAt,
+        }
+      : r
+  );
+  const next = normalizeState({ ...state, replies });
+  writeLocalSnapshot(next);
+
+  fetch("/api/activity", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      action: "update_reply",
+      id,
+      message: trimmed,
+      mood,
+      author,
+      updatedAt,
+    }),
+  }).catch(() => {});
+
+  if (hasSupabaseConfig()) {
+    const baseUrl = DATABASE_CONFIG.supabaseUrl.replace(/\/+$/, "");
+    const key = DATABASE_CONFIG.supabaseAnonKey;
+    fetch(`${baseUrl}/rest/v1/birthday_events?id=eq.${encodeURIComponent(id)}`, {
+      method: "PATCH",
+      headers: {
+        apikey: key,
+        Authorization: `Bearer ${key}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        payload: { message: trimmed, mood, author, updatedAt },
+      }),
+    }).catch(() => {});
+  }
+
+  emitUpdate(next);
+  return next;
+}
+
+export function deleteReply(id) {
+  const state = loadActivity();
+  const deletedReplyIds = Array.from(
+    new Set([...(state.deletedReplyIds || []), id])
+  );
+  const replies = state.replies.filter((r) => r.id !== id);
+  const next = normalizeState({ ...state, replies, deletedReplyIds });
+  writeLocalSnapshot(next);
+
+  fetch("/api/activity", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ action: "delete_reply", id }),
+  }).catch(() => {});
+
+  if (hasSupabaseConfig()) {
+    const baseUrl = DATABASE_CONFIG.supabaseUrl.replace(/\/+$/, "");
+    const key = DATABASE_CONFIG.supabaseAnonKey;
+    fetch(`${baseUrl}/rest/v1/birthday_events?id=eq.${encodeURIComponent(id)}`, {
+      method: "DELETE",
+      headers: {
+        apikey: key,
+        Authorization: `Bearer ${key}`,
+      },
+    }).catch(() => {});
+  }
+
+  emitUpdate(next);
+  return next;
 }
 
 export function recordLetterOpened(msg) {
