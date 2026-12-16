@@ -407,6 +407,13 @@ export function AdminDashboard({ onExit }) {
                     done: Boolean(activity.milestones.bouquetOpenedAt),
                   },
                   {
+                    label: "Solved Puzzle & Unlocked Playlist 🎧",
+                    value: formatTimestamp(
+                      activity.milestones.playlistUnlockedAt
+                    ),
+                    done: Boolean(activity.milestones.playlistUnlockedAt),
+                  },
+                  {
                     label: "Happiness Notes Tapped",
                     value: `${activity.milestones.happinessNotesTapped || 0} times`,
                     done: (activity.milestones.happinessNotesTapped || 0) > 0,

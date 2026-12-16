@@ -382,3 +382,16 @@ export const MESSAGE_CARD_DATA = {
     "Obsessed 🎀",
   ],
 };
+
+export const PLAYLIST_PUZZLE = {
+  eyebrow: "Little Challenge • Secret Link",
+  heading: "Unlock Our Birthday Playlist 🎧",
+  subtitle:
+    "Put our photo puzzle back together to unlock the Spotify playlist I made just for you.",
+  image: "/photos/P1.jpeg",
+  playlistTitle: "Our Forever Soundtrack 🎵",
+  unlockNote:
+    "Every song here reminds me of our drives, our laughs, and growing up together. Press play whenever you miss me ♥",
+  // Replace with your exact Spotify playlist URL (https://open.spotify.com/playlist/...)
+  spotifyUrl: "https://open.spotify.com/",
+};

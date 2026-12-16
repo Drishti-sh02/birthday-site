@@ -12,6 +12,7 @@ import { ReelsSection } from "./components/ReelsSection";
 import { MovieSection } from "./components/MovieSection";
 import { HeartfeltMessages } from "./components/HeartfeltMessages";
 import { ReasonsSection } from "./components/ReasonsSection";
+import { PlaylistPuzzleSection } from "./components/PlaylistPuzzleSection";
 import { FinalLetterSection } from "./components/FinalLetterSection";
 import { SendMeMessageCard } from "./components/SendMeMessageCard";
 import { SecretSurpriseModal } from "./components/SecretSurpriseModal";
@@ -144,6 +145,8 @@ export function App() {
             <MovieSection />
 
             <ReasonsSection />
+
+            <PlaylistPuzzleSection />
 
             <FinalLetterSection />
 

@@ -8,6 +8,7 @@ const NAV_LINKS = [
   { href: "#messages", label: "Letters" },
   { href: "#movie", label: "Movie" },
   { href: "#reasons", label: "Reasons" },
+  { href: "#playlist-puzzle", label: "Playlist" },
   { href: "#final-letter", label: "Final Note" },
 ];
 

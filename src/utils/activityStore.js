@@ -16,6 +16,7 @@ const DEFAULT_STATE = {
   milestones: {
     openedSurpriseAt: null,
     bouquetOpenedAt: null,
+    playlistUnlockedAt: null,
     unlockedSecretAt: null,
     openedFinalLetterAt: null,
     happinessNotesTapped: 0,
@@ -81,6 +82,10 @@ function mergeStates(localState, remoteState) {
         a.milestones.bouquetOpenedAt || b.milestones.bouquetOpenedAt || null,
       unlockedSecretAt:
         a.milestones.unlockedSecretAt || b.milestones.unlockedSecretAt || null,
+      playlistUnlockedAt:
+        a.milestones.playlistUnlockedAt ||
+        b.milestones.playlistUnlockedAt ||
+        null,
       openedFinalLetterAt:
         a.milestones.openedFinalLetterAt ||
         b.milestones.openedFinalLetterAt ||

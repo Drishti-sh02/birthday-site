@@ -16,6 +16,7 @@ const DEFAULT_DB = {
   milestones: {
     openedSurpriseAt: null,
     bouquetOpenedAt: null,
+    playlistUnlockedAt: null,
     unlockedSecretAt: null,
     openedFinalLetterAt: null,
     happinessNotesTapped: 0,
@@ -104,6 +105,10 @@ function attachDbMiddleware(middlewares) {
               bouquetOpenedAt:
                 current.milestones.bouquetOpenedAt ||
                 incoming?.milestones?.bouquetOpenedAt ||
+                null,
+              playlistUnlockedAt:
+                current.milestones.playlistUnlockedAt ||
+                incoming?.milestones?.playlistUnlockedAt ||
                 null,
               unlockedSecretAt:
                 current.milestones.unlockedSecretAt ||
