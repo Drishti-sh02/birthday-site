@@ -137,24 +137,17 @@ export function FinalLetterSection({ isLocked = false }) {
             </motion.div>
           </div>
 
-          <motion.button
-            type="button"
-            onClick={handleOpenLetter}
-            whileHover={{ scale: 1.04, y: -2 }}
-            whileTap={{ scale: 0.97 }}
-            className={`mt-8 inline-flex cursor-pointer items-center gap-2 rounded-full px-8 py-4 text-base font-semibold shadow-lg transition ${
-              isLocked
-                ? "border-2 border-red-200 bg-red-50 text-red-600 shadow-red-100 hover:bg-red-100"
-                : "bg-gradient-to-r from-red-500 via-rose-600 to-red-600 text-white shadow-red-300/60 hover:shadow-xl"
-            }`}
-          >
-            {isLocked && <Lock className="h-4 w-4" />}
-            <span>
-              {isLocked
-                ? "Open Spotify Playlist Above to Unlock 🔒"
-                : FINAL_LETTER.buttonText}
-            </span>
-          </motion.button>
+          {!isLocked && (
+            <motion.button
+              type="button"
+              onClick={handleOpenLetter}
+              whileHover={{ scale: 1.04, y: -2 }}
+              whileTap={{ scale: 0.97 }}
+              className="mt-8 inline-flex cursor-pointer items-center gap-2 rounded-full bg-gradient-to-r from-red-500 via-rose-600 to-red-600 px-8 py-4 text-base font-semibold text-white shadow-lg shadow-red-300/60 transition hover:shadow-xl"
+            >
+              <span>{FINAL_LETTER.buttonText}</span>
+            </motion.button>
+          )}
 
           {lockedHint && (
             <p className="mt-3 text-xs font-semibold text-red-500">

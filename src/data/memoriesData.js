@@ -393,6 +393,6 @@ export const PLAYLIST_PUZZLE = {
   playlistTitle: "If Our Friendship Had a Soundtrack ♡",
   unlockNote:
     "It would be a little crazy, a little emotional, full of happy vibes and completely us. Made this just for you, because even our memories deserve background music.",
-  // Replace with your exact Spotify playlist URL (https://open.spotify.com/playlist/...)
-  spotifyUrl: "https://open.spotify.com/",
+  spotifyUrl:
+    "https://open.spotify.com/playlist/0ThB4sLrPo8bzLqM8M4qB0?si=bOE4VsstQkesOTOtEN4pww&utm_source=copy-link&pi=CkupYQUjQQaxX",
 };

@@ -6,8 +6,6 @@ import {
   Film,
   Pause,
   Play,
-  Volume2,
-  VolumeX,
 } from "lucide-react";
 import { REEL_VIDEOS } from "../data/memoriesData";
 
@@ -15,7 +13,6 @@ function ReelCard({ reel, isActive, onSelect }) {
   const videoRef = useRef(null);
   const cardRef = useRef(null);
   const [isPlaying, setIsPlaying] = useState(false);
-  const [isMuted, setIsMuted] = useState(true);
   const [progress, setProgress] = useState(0);
 
   useEffect(() => {
@@ -74,15 +71,6 @@ function ReelCard({ reel, isActive, onSelect }) {
     }
   };
 
-  const toggleMute = (e) => {
-    e.stopPropagation();
-    const video = videoRef.current;
-    if (!video) return;
-    const nextMuted = !isMuted;
-    video.muted = nextMuted;
-    setIsMuted(nextMuted);
-  };
-
   const handleTimeUpdate = () => {
     const video = videoRef.current;
     if (!video || !video.duration) return;
@@ -104,7 +92,6 @@ function ReelCard({ reel, isActive, onSelect }) {
         ref={videoRef}
         src={reel.src}
         poster={reel.poster}
-        muted={isMuted}
         loop
         playsInline
         preload="metadata"
@@ -134,19 +121,6 @@ function ReelCard({ reel, isActive, onSelect }) {
               <Pause className="h-4 w-4" />
             ) : (
               <Play className="h-4 w-4 translate-x-[1px]" />
-            )}
-          </button>
-
-          <button
-            type="button"
-            onClick={toggleMute}
-            aria-label={isMuted ? "Unmute video" : "Mute video"}
-            className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-white/25 text-white backdrop-blur-md transition hover:bg-red-500/80"
-          >
-            {isMuted ? (
-              <VolumeX className="h-4 w-4" />
-            ) : (
-              <Volume2 className="h-4 w-4" />
             )}
           </button>
         </div>
@@ -199,7 +173,7 @@ export function ReelsSection() {
           Our Memories, But Make Them a Movie ♡
         </h2>
         <p className="mx-auto mt-3 max-w-lg text-sm text-[#6B3A46] sm:text-base">
-          Swipe or tap through our little vertical film moments—hit play or unmute any reel anytime.
+          Swipe or tap through our little vertical film moments—tap any reel to play or pause.
         </p>
       </motion.div>
 
