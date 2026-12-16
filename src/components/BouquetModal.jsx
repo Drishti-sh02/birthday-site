@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import confetti from "canvas-confetti";
 import { Flower2, Heart, Sparkles, X } from "lucide-react";
 import { BOUQUET_DATA } from "../data/memoriesData";
-import { addReaction, recordMilestone } from "../utils/activityStore";
+import { recordMilestone } from "../utils/activityStore";
 
 export function BouquetModal({ isOpen, onClose }) {
   const [petals, setPetals] = useState([]);
@@ -45,12 +45,6 @@ export function BouquetModal({ isOpen, onClose }) {
 
   const handleSendBouquetLove = () => {
     setHugSent(true);
-    addReaction({
-      targetType: "bouquet",
-      targetId: "forever-bouquet",
-      targetTitle: BOUQUET_DATA.heading,
-      emoji: "💐",
-    });
     recordMilestone("bouquetOpenedAt");
     bloomPetals();
   };

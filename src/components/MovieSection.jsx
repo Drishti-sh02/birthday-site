@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import {
   Clapperboard,
-  Heart,
   Maximize2,
   Pause,
   Play,
@@ -11,8 +10,6 @@ import {
   VolumeX,
 } from "lucide-react";
 import { FEATURE_MOVIE } from "../data/memoriesData";
-import { loadActivity, toggleReelLike } from "../utils/activityStore";
-import { ReactionReplyBar } from "./ReactionReplyBar";
 
 function formatClock(sec) {
   if (!Number.isFinite(sec) || sec <= 0) return "0:00";
@@ -28,20 +25,7 @@ export function MovieSection() {
   const [isMuted, setIsMuted] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
-  const [isLiked, setIsLiked] = useState(() =>
-    loadActivity().likedReels.some((r) => r.id === FEATURE_MOVIE.id)
-  );
 
-  useEffect(() => {
-    const sync = () =>
-      setIsLiked(
-        loadActivity().likedReels.some((r) => r.id === FEATURE_MOVIE.id)
-      );
-    window.addEventListener("activity-updated", sync);
-    return () => window.removeEventListener("activity-updated", sync);
-  }, []);
-
-  // Pause automatically if scrolled far out of view while playing
   useEffect(() => {
     const video = videoRef.current;
     const container = containerRef.current;
@@ -149,7 +133,7 @@ export function MovieSection() {
           {/* Theater Header Bar */}
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2 px-1">
             <div className="flex items-center gap-2">
-              <span className="inline-flex items-center gap-1 rounded-full bg-red-50 px-3 py-1 text-[11px] font-bold tracking-wider text-red-600 uppercase border border-red-100">
+              <span className="inline-flex items-center gap-1 rounded-full border border-red-100 bg-red-50 px-3 py-1 text-[11px] font-bold tracking-wider text-red-600 uppercase">
                 <Sparkles className="h-3 w-3" />
                 {FEATURE_MOVIE.durationLabel}
               </span>
@@ -157,26 +141,6 @@ export function MovieSection() {
                 {FEATURE_MOVIE.title}
               </span>
             </div>
-
-            <button
-              type="button"
-              onClick={() =>
-                toggleReelLike({
-                  id: FEATURE_MOVIE.id,
-                  caption: FEATURE_MOVIE.title,
-                  poster: FEATURE_MOVIE.poster,
-                })
-              }
-              aria-label="Love feature movie"
-              className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3.5 py-1 text-xs font-semibold transition ${
-                isLiked
-                  ? "border-red-500 bg-red-500 text-white shadow-xs"
-                  : "border-red-200 bg-red-50 text-red-600 hover:bg-red-100"
-              }`}
-            >
-              <Heart className={`h-3.5 w-3.5 ${isLiked ? "fill-white" : ""}`} />
-              <span>{isLiked ? "Loved ♥" : "Love Movie"}</span>
-            </button>
           </div>
 
           {/* 16:9 Widescreen Video Viewport */}
@@ -218,7 +182,6 @@ export function MovieSection() {
               onClick={(e) => e.stopPropagation()}
               className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/45 to-transparent px-4 pt-8 pb-3.5 text-white"
             >
-              {/* Seekable timeline bar */}
               <div
                 onClick={handleSeek}
                 role="slider"
@@ -280,28 +243,9 @@ export function MovieSection() {
             </div>
           </div>
 
-          {/* Caption + Reaction/Reply Bar */}
           <p className="font-hand mt-4 text-center text-2xl text-[#2D1219]">
             “{FEATURE_MOVIE.caption}”
           </p>
-
-          <div className="mx-auto mt-4 max-w-xl">
-            <ReactionReplyBar
-              targetType="movie"
-              targetId={FEATURE_MOVIE.id}
-              targetTitle={FEATURE_MOVIE.title}
-              placeholder="Write your review or reaction to our movie..."
-              isLiked={isLiked}
-              onToggleLike={() =>
-                toggleReelLike({
-                  id: FEATURE_MOVIE.id,
-                  caption: FEATURE_MOVIE.title,
-                  poster: FEATURE_MOVIE.poster,
-                })
-              }
-              compact
-            />
-          </div>
         </div>
       </motion.div>
     </section>

@@ -4,17 +4,14 @@ import {
   ChevronLeft,
   ChevronRight,
   Film,
-  Heart,
   Pause,
   Play,
   Volume2,
   VolumeX,
 } from "lucide-react";
 import { REEL_VIDEOS } from "../data/memoriesData";
-import { loadActivity, toggleReelLike } from "../utils/activityStore";
-import { ReactionReplyBar } from "./ReactionReplyBar";
 
-function ReelCard({ reel, isActive, onSelect, isLiked, onToggleLike }) {
+function ReelCard({ reel, isActive, onSelect }) {
   const videoRef = useRef(null);
   const cardRef = useRef(null);
   const [isPlaying, setIsPlaying] = useState(false);
@@ -142,49 +139,31 @@ function ReelCard({ reel, isActive, onSelect, isLiked, onToggleLike }) {
           {reel.caption}
         </p>
 
-        <div className="mt-3 flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={togglePlay}
-              aria-label={isPlaying ? "Pause video" : "Play video"}
-              className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-white/25 text-white backdrop-blur-md transition hover:bg-red-500/80"
-            >
-              {isPlaying ? (
-                <Pause className="h-4 w-4" />
-              ) : (
-                <Play className="h-4 w-4 translate-x-[1px]" />
-              )}
-            </button>
-
-            <button
-              type="button"
-              onClick={toggleMute}
-              aria-label={isMuted ? "Unmute video" : "Mute video"}
-              className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-white/25 text-white backdrop-blur-md transition hover:bg-red-500/80"
-            >
-              {isMuted ? (
-                <VolumeX className="h-4 w-4" />
-              ) : (
-                <Volume2 className="h-4 w-4" />
-              )}
-            </button>
-          </div>
+        <div className="mt-3 flex items-center gap-2">
+          <button
+            type="button"
+            onClick={togglePlay}
+            aria-label={isPlaying ? "Pause video" : "Play video"}
+            className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-white/25 text-white backdrop-blur-md transition hover:bg-red-500/80"
+          >
+            {isPlaying ? (
+              <Pause className="h-4 w-4" />
+            ) : (
+              <Play className="h-4 w-4 translate-x-[1px]" />
+            )}
+          </button>
 
           <button
             type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              onToggleLike();
-            }}
-            aria-label="Like memory reel"
-            className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-white/25 text-white backdrop-blur-md transition hover:scale-110"
+            onClick={toggleMute}
+            aria-label={isMuted ? "Unmute video" : "Mute video"}
+            className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-white/25 text-white backdrop-blur-md transition hover:bg-red-500/80"
           >
-            <Heart
-              className={`h-4 w-4 transition ${
-                isLiked ? "fill-red-500 text-red-500" : "text-white"
-              }`}
-            />
+            {isMuted ? (
+              <VolumeX className="h-4 w-4" />
+            ) : (
+              <Volume2 className="h-4 w-4" />
+            )}
           </button>
         </div>
 
@@ -203,18 +182,6 @@ function ReelCard({ reel, isActive, onSelect, isLiked, onToggleLike }) {
 export function ReelsSection() {
   const scrollContainerRef = useRef(null);
   const [activeIndex, setActiveIndex] = useState(0);
-  const [likedReelIds, setLikedReelIds] = useState(() =>
-    loadActivity().likedReels.map((r) => r.id)
-  );
-
-  useEffect(() => {
-    const sync = () =>
-      setLikedReelIds(loadActivity().likedReels.map((r) => r.id));
-    window.addEventListener("activity-updated", sync);
-    return () => window.removeEventListener("activity-updated", sync);
-  }, []);
-
-  const activeReel = REEL_VIDEOS[activeIndex] || REEL_VIDEOS[0];
 
   const scrollToReel = (index) => {
     const clamped = Math.max(0, Math.min(REEL_VIDEOS.length - 1, index));
@@ -263,8 +230,6 @@ export function ReelsSection() {
               reel={reel}
               isActive={activeIndex === idx}
               onSelect={() => scrollToReel(idx)}
-              isLiked={likedReelIds.includes(reel.id)}
-              onToggleLike={() => toggleReelLike(reel)}
             />
           ))}
         </div>
@@ -307,21 +272,6 @@ export function ReelsSection() {
             <ChevronRight className="h-5 w-5" />
           </button>
         </div>
-
-        {/* Reaction & reply bar for the active reel */}
-        {activeReel && (
-          <div className="mx-auto mt-6 max-w-md rounded-3xl border border-red-200/80 bg-white/90 p-3 shadow-sm">
-            <ReactionReplyBar
-              targetType="reel"
-              targetId={activeReel.id}
-              targetTitle={activeReel.caption}
-              placeholder={`Reply to "${activeReel.date}" reel...`}
-              isLiked={likedReelIds.includes(activeReel.id)}
-              onToggleLike={() => toggleReelLike(activeReel)}
-              compact
-            />
-          </div>
-        )}
       </div>
     </section>
   );

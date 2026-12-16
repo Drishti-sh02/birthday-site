@@ -4,7 +4,6 @@ import confetti from "canvas-confetti";
 import { Heart, PartyPopper, Sparkles, X } from "lucide-react";
 import { FINAL_LETTER } from "../data/memoriesData";
 import { recordMilestone } from "../utils/activityStore";
-import { ReactionReplyBar } from "./ReactionReplyBar";
 
 export function FinalLetterSection() {
   const [isOpen, setIsOpen] = useState(false);
@@ -208,15 +207,6 @@ export function FinalLetterSection() {
                   <p className="font-script mt-7 text-3xl whitespace-pre-line text-red-600 sm:text-4xl">
                     {FINAL_LETTER.signature}
                   </p>
-
-                  <div className="mt-6">
-                    <ReactionReplyBar
-                      targetType="final-letter"
-                      targetId="final-letter"
-                      targetTitle="Final Birthday Letter"
-                      placeholder="Write your birthday reply back..."
-                    />
-                  </div>
 
                   <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-red-200/70 pt-5">
                     <div className="flex flex-wrap items-center gap-2.5">

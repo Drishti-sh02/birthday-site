@@ -2,20 +2,8 @@ import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Camera, ChevronLeft, ChevronRight, Heart, MapPin, X } from "lucide-react";
 import { PHOTO_MEMORIES } from "../data/memoriesData";
-import { loadActivity, togglePhotoLike } from "../utils/activityStore";
-import { ReactionReplyBar } from "./ReactionReplyBar";
 
 export function PhotoLightbox({ photos, currentIndex, onClose, onNavigate }) {
-  const [likedIds, setLikedIds] = useState(() =>
-    loadActivity().likedPhotos.map((p) => p.id)
-  );
-
-  useEffect(() => {
-    const sync = () =>
-      setLikedIds(loadActivity().likedPhotos.map((p) => p.id));
-    window.addEventListener("activity-updated", sync);
-    return () => window.removeEventListener("activity-updated", sync);
-  }, []);
   useEffect(() => {
     if (currentIndex === null) return;
     const handleKey = (e) => {
@@ -96,7 +84,7 @@ export function PhotoLightbox({ photos, currentIndex, onClose, onNavigate }) {
               <img
                 src={photo.src}
                 alt={photo.caption}
-                className="mx-auto max-h-[58vh] w-full object-contain"
+                className="mx-auto max-h-[60vh] w-full object-contain"
               />
             </div>
 
@@ -122,18 +110,6 @@ export function PhotoLightbox({ photos, currentIndex, onClose, onNavigate }) {
                   {currentIndex + 1} / {photos.length}
                 </span>
               </div>
-
-              <div className="mt-4 text-left">
-                <ReactionReplyBar
-                  targetType="photo"
-                  targetId={photo.id}
-                  targetTitle={photo.caption}
-                  placeholder="Write a memory note on this photo..."
-                  isLiked={likedIds.includes(photo.id)}
-                  onToggleLike={() => togglePhotoLike(photo)}
-                  compact
-                />
-              </div>
             </div>
           </motion.div>
         </motion.div>
@@ -144,13 +120,6 @@ export function PhotoLightbox({ photos, currentIndex, onClose, onNavigate }) {
 
 export function PhotoGallery({ onOpenPhoto }) {
   const [burstHearts, setBurstHearts] = useState([]);
-  const [activity, setActivity] = useState(loadActivity);
-
-  useEffect(() => {
-    const sync = () => setActivity(loadActivity());
-    window.addEventListener("activity-updated", sync);
-    return () => window.removeEventListener("activity-updated", sync);
-  }, []);
 
   const handleCardClick = (e, index) => {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -269,22 +238,7 @@ export function PhotoGallery({ onOpenPhoto }) {
               <div className="mt-1.5 flex items-center justify-center gap-2 text-[11px] font-medium text-[#7E4855]">
                 <span>{photo.date}</span>
                 <span>•</span>
-                <span className="font-semibold text-red-500">
-                  {(() => {
-                    const replyCount = activity.replies.filter(
-                      (r) => r.targetType === "photo" && r.targetId === photo.id
-                    ).length;
-                    const liked = activity.likedPhotos.some(
-                      (p) => p.id === photo.id
-                    );
-                    if (replyCount > 0) {
-                      return `${liked ? "♥ " : ""}${replyCount} ${
-                        replyCount === 1 ? "reply" : "replies"
-                      } saved`;
-                    }
-                    return liked ? "Liked ♥" : "Tap to open ♥";
-                  })()}
-                </span>
+                <span className="font-semibold text-red-500">Tap to open ♥</span>
               </div>
             </div>
           </motion.div>

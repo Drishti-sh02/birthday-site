@@ -4,7 +4,6 @@ import confetti from "canvas-confetti";
 import { Heart, Mail, RotateCcw, Sparkles, Stamp, X } from "lucide-react";
 import { HEARTFELT_MESSAGES } from "../data/memoriesData";
 import { recordLetterOpened } from "../utils/activityStore";
-import { ReactionReplyBar } from "./ReactionReplyBar";
 
 function TypewriterText({ text }) {
   const [displayed, setDisplayed] = useState("");
@@ -311,16 +310,6 @@ export function HeartfeltMessages() {
                       <TypewriterText
                         key={`${activeMsg.id}-${replayKey}`}
                         text={activeMsg.body}
-                      />
-                    </div>
-
-                    <div className="mt-4">
-                      <ReactionReplyBar
-                        targetType="envelope"
-                        targetId={activeMsg.id}
-                        targetTitle={activeMsg.title}
-                        placeholder="Write a reply back to this letter..."
-                        compact
                       />
                     </div>
 

@@ -17,7 +17,6 @@ import {
 } from "lucide-react";
 import { REASONS_CARDS } from "../data/memoriesData";
 import { recordReasonFlipped } from "../utils/activityStore";
-import { ReactionReplyBar } from "./ReactionReplyBar";
 
 const BONUS_MASTER_CARD = {
   id: "r-bonus",
@@ -466,16 +465,6 @@ function CardRevealModal({ cards, activeCard, onClose, onSelectCard }) {
               >
                 <ChevronRight className="h-5 w-5" />
               </button>
-            </div>
-
-            <div className="mt-4 w-full max-w-[330px] rounded-3xl border border-red-200 bg-white/95 p-2 shadow-xl">
-              <ReactionReplyBar
-                targetType="reason"
-                targetId={activeCard.id}
-                targetTitle={activeCard.title}
-                placeholder="React or reply to this card..."
-                compact
-              />
             </div>
           </div>
         </motion.div>

@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState } from "react";
 import { motion } from "framer-motion";
 import {
   ArrowLeft,
-  Clapperboard,
   Database,
   Download,
   Eye,
@@ -13,14 +12,13 @@ import {
   LogOut,
   MailOpen,
   MailPlus,
-  MessageSquareHeart,
   RefreshCw,
   Search,
   ShieldCheck,
   Sparkles,
   Stamp,
 } from "lucide-react";
-import { ADMIN_CONFIG, FEATURE_MOVIE, SITE_CONFIG } from "../data/memoriesData";
+import { ADMIN_CONFIG, SITE_CONFIG } from "../data/memoriesData";
 import {
   getStorageMode,
   hydrateActivityFromDb,
@@ -44,29 +42,6 @@ function formatTimestamp(iso) {
   }
 }
 
-function getTargetLabel(type) {
-  switch (type) {
-    case "direct-message":
-      return "Direct Note 💌";
-    case "photo":
-      return "Photo Polaroid 📸";
-    case "reel":
-      return "Video Reel 🎬";
-    case "movie":
-      return "Feature Movie 🎥";
-    case "envelope":
-      return "Heartfelt Envelope ✉️";
-    case "reason":
-      return "Reason Card ♥";
-    case "final-letter":
-      return "Final Letter 💗";
-    case "bouquet":
-      return "Pop-Up Bouquet 💐";
-    default:
-      return type;
-  }
-}
-
 export function AdminDashboard({ onExit }) {
   const [isUnlocked, setIsUnlocked] = useState(
     () => sessionStorage.getItem(SESSION_AUTH_KEY) === "true"
@@ -78,7 +53,6 @@ export function AdminDashboard({ onExit }) {
   const [activity, setActivity] = useState(loadActivity);
   const [dbMode, setDbMode] = useState(getStorageMode);
   const [isRefreshing, setIsRefreshing] = useState(false);
-  const [activeTab, setActiveTab] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");
 
   useEffect(() => {
@@ -129,7 +103,7 @@ export function AdminDashboard({ onExit }) {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `bestie-reactions-${new Date().toISOString().split("T")[0]}.json`;
+    a.download = `chulbul-notes-${new Date().toISOString().split("T")[0]}.json`;
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -141,33 +115,6 @@ export function AdminDashboard({ onExit }) {
     if (!q) return list;
     return list.filter((r) => r.message.toLowerCase().includes(q));
   }, [activity.replies, q]);
-
-  const itemReplies = useMemo(() => {
-    const list = activity.replies.filter((r) => r.targetType !== "direct-message");
-    if (!q) return list;
-    return list.filter(
-      (r) =>
-        r.message.toLowerCase().includes(q) ||
-        r.targetTitle.toLowerCase().includes(q) ||
-        r.targetType.toLowerCase().includes(q)
-    );
-  }, [activity.replies, q]);
-
-  const filteredReactions = useMemo(() => {
-    if (!q) return activity.reactions;
-    return activity.reactions.filter(
-      (r) =>
-        r.targetTitle.toLowerCase().includes(q) ||
-        r.emoji.includes(q) ||
-        r.targetType.toLowerCase().includes(q)
-    );
-  }, [activity.reactions, q]);
-
-  const lovedMovie = activity.likedReels.find((r) => r.id === FEATURE_MOVIE.id);
-  const likedOnlyReels = activity.likedReels.filter(
-    (r) => r.id !== FEATURE_MOVIE.id
-  );
-  const totalLikes = activity.likedPhotos.length + activity.likedReels.length;
 
   if (!isUnlocked) {
     return (
@@ -193,7 +140,7 @@ export function AdminDashboard({ onExit }) {
               {ADMIN_CONFIG.ownerLabel}
             </h1>
             <p className="mt-2 text-sm text-[#6B3A46]">
-              Private keepsake dashboard for {SITE_CONFIG.senderName} — enter your passcode to read her notes, likes, and reactions.
+              Private keepsake dashboard for {SITE_CONFIG.senderName} — enter your passcode to read her saved notes.
             </p>
 
             <form onSubmit={handleUnlock} className="mt-6 space-y-3 text-left">
@@ -259,7 +206,7 @@ export function AdminDashboard({ onExit }) {
     <div className="dreamy-bg relative min-h-screen overflow-x-hidden px-4 py-6 sm:px-6 sm:py-10">
       <FloatingDecorations cursorEnabled />
 
-      <div className="relative z-10 mx-auto max-w-6xl space-y-6">
+      <div className="relative z-10 mx-auto max-w-5xl space-y-6">
         {/* Top Bar with Airmail Accent */}
         <div className="airmail-border rounded-[30px] p-[4px] shadow-lg shadow-red-100/70">
           <div className="flex flex-wrap items-center justify-between gap-4 rounded-[26px] bg-white/95 p-5">
@@ -280,7 +227,7 @@ export function AdminDashboard({ onExit }) {
                   <Database className="h-3.5 w-3.5 text-red-500" />
                   <span>
                     {dbMode === "supabase"
-                      ? "Connected to Supabase Cloud Database • Replies are permanently saved & non-deletable"
+                      ? "Connected to Supabase Cloud Database • Notes are permanently saved & non-deletable"
                       : dbMode === "local-disk"
                         ? "Connected to Local Disk Database (database/db.json) • Saved permanently across refreshes"
                         : "Persistent Browser DB (IndexedDB + LocalStorage) • Add Supabase keys in memoriesData.js or Vercel env for cloud sync"}
@@ -334,32 +281,26 @@ export function AdminDashboard({ onExit }) {
         </div>
 
         {/* Summary KPI Cards */}
-        <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           {[
             {
-              label: "Notes & Replies",
-              value: activity.replies.length,
-              icon: MessageSquareHeart,
-              sub: `${directMessages.length} direct • ${itemReplies.length} on memories`,
+              label: "Notes Written To You",
+              value: directMessages.length,
+              icon: MailPlus,
+              sub: "From the Leave Me a Little Note card",
             },
             {
-              label: "Likes & Hearts",
-              value: totalLikes,
-              icon: Heart,
-              sub: `${activity.likedPhotos.length} photos • ${likedOnlyReels.length} reels • ${lovedMovie ? "1 movie" : "0 movie"}`,
-            },
-            {
-              label: "Emoji Reactions",
-              value: activity.reactions.length,
-              icon: Sparkles,
-              sub: "Across letters, bouquet & cards",
-            },
-            {
-              label: "Letters & Cards",
+              label: "Envelopes & Cards Opened",
               value:
                 activity.openedLetters.length + activity.flippedReasons.length,
               icon: MailOpen,
               sub: `${activity.openedLetters.length} envelopes • ${activity.flippedReasons.length} cards`,
+            },
+            {
+              label: "Happiness Taps",
+              value: activity.milestones.happinessNotesTapped || 0,
+              icon: Sparkles,
+              sub: "Times she tapped for happiness",
             },
           ].map((stat) => {
             const Icon = stat.icon;
@@ -385,251 +326,63 @@ export function AdminDashboard({ onExit }) {
           })}
         </div>
 
-        {/* Filter Tabs + Search */}
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-3xl border border-red-200/80 bg-white/95 p-4 shadow-sm">
-          <div className="flex flex-wrap items-center gap-1.5">
-            {[
-              { id: "all", label: "All Activity" },
-              {
-                id: "direct",
-                label: `Direct Notes (${directMessages.length})`,
-              },
-              { id: "replies", label: `Replies (${itemReplies.length})` },
-              { id: "likes", label: `Likes (${totalLikes})` },
-              {
-                id: "reactions",
-                label: `Reactions (${activity.reactions.length})`,
-              },
-            ].map((tab) => (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => setActiveTab(tab.id)}
-                className={`cursor-pointer rounded-full px-4 py-1.5 text-xs font-semibold transition ${
-                  activeTab === tab.id
-                    ? "bg-red-500 text-white shadow-xs"
-                    : "bg-red-50/70 text-[#5A2935] hover:bg-red-100"
-                }`}
-              >
-                {tab.label}
-              </button>
-            ))}
-          </div>
-
-          <div className="relative w-full sm:w-64">
-            <Search className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-red-400" />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search notes, replies, moods..."
-              className="w-full rounded-full border border-red-200 bg-red-50/30 py-1.5 pr-4 pl-8 text-xs text-[#2D1219] outline-none focus:border-red-400 focus:bg-white"
-            />
-          </div>
-        </div>
-
         {/* Main Content Grid */}
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-          {/* Left 2 Cols */}
-          <div className="space-y-6 lg:col-span-2">
-            {/* Direct Postcard Messages from "Leave Me a Little Note 💌" */}
-            {(activeTab === "all" || activeTab === "direct") && (
-              <div className="airmail-border rounded-[30px] p-[4px] shadow-sm">
-                <div className="stationery-paper rounded-[26px] p-6">
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-2">
-                      <MailPlus className="h-5 w-5 text-red-500" />
-                      <h2 className="font-display text-2xl font-semibold text-[#2D1219]">
-                        Notes She Sent Straight To You 💌
-                      </h2>
-                    </div>
-                    <Stamp className="h-5 w-5 text-red-400" />
+          {/* Left 2 Cols: Direct Postcard Notes */}
+          <div className="lg:col-span-2">
+            <div className="airmail-border rounded-[30px] p-[4px] shadow-sm">
+              <div className="stationery-paper rounded-[26px] p-6">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex items-center gap-2">
+                    <MailPlus className="h-5 w-5 text-red-500" />
+                    <h2 className="font-display text-2xl font-semibold text-[#2D1219]">
+                      Notes She Sent You 💌
+                    </h2>
                   </div>
 
-                  {directMessages.length === 0 ? (
-                    <p className="mt-4 rounded-2xl border border-dashed border-red-200 bg-white/85 p-5 text-center text-sm text-[#7E4855]">
-                      No direct notes yet. Messages she sends from the “Leave Me a Little Note 💌” postcard will appear here.
-                    </p>
-                  ) : (
-                    <div className="mt-4 space-y-3">
-                      {directMessages.map((msg) => (
-                        <div
-                          key={msg.id}
-                          className="rounded-2xl border-2 border-red-200 bg-white/95 p-4 shadow-xs"
-                        >
-                          <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                            <span className="rounded-full bg-red-500 px-3 py-0.5 font-semibold text-white">
-                              {getTargetLabel(msg.targetType)}
-                            </span>
-                            <span className="text-[#8C4E5B]">
-                              {formatTimestamp(msg.createdAt)}
-                            </span>
-                          </div>
-                          <p className="font-hand mt-3 text-2xl leading-snug text-[#2D1219]">
-                            “{msg.message}”
-                          </p>
-                        </div>
-                      ))}
+                  <div className="flex items-center gap-2">
+                    <div className="relative w-48 sm:w-56">
+                      <Search className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-red-400" />
+                      <input
+                        type="text"
+                        value={searchQuery}
+                        onChange={(e) => setSearchQuery(e.target.value)}
+                        placeholder="Search saved notes..."
+                        className="w-full rounded-full border border-red-200 bg-white py-1.5 pr-3 pl-8 text-xs text-[#2D1219] outline-none focus:border-red-400"
+                      />
                     </div>
-                  )}
+                    <Stamp className="h-5 w-5 shrink-0 text-red-400" />
+                  </div>
                 </div>
-              </div>
-            )}
 
-            {/* Replies on Photos, Reels, Movie, Envelopes, Cards & Final Letter */}
-            {(activeTab === "all" || activeTab === "replies") && (
-              <div className="rounded-3xl border border-red-200/80 bg-white/95 p-6 shadow-sm">
-                <h2 className="font-display text-2xl font-semibold text-[#2D1219]">
-                  Replies on Memories, Movie & Letters ✨
-                </h2>
-                {itemReplies.length === 0 ? (
-                  <p className="mt-3 rounded-2xl border border-dashed border-red-200 bg-red-50/30 p-5 text-center text-sm text-[#7E4855]">
-                    No memory replies yet. Notes left inside Polaroids, Reels, Our Movie, Envelopes, Reason Cards, or the Final Letter will appear here.
+                {directMessages.length === 0 ? (
+                  <p className="mt-4 rounded-2xl border border-dashed border-red-200 bg-white/85 p-6 text-center text-sm text-[#7E4855]">
+                    No notes yet. Every note she writes from the “Leave Me a Little Note 💌” card at the end of the site is saved permanently right here.
                   </p>
                 ) : (
                   <div className="mt-4 space-y-3">
-                    {itemReplies.map((reply) => (
+                    {directMessages.map((msg) => (
                       <div
-                        key={reply.id}
-                        className="rounded-2xl border border-red-100 bg-gradient-to-r from-red-50/50 to-white p-4"
+                        key={msg.id}
+                        className="rounded-2xl border-2 border-red-200 bg-white/95 p-4 shadow-xs"
                       >
                         <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                          <span className="rounded-full bg-red-100 px-2.5 py-0.5 font-semibold text-red-600">
-                            {getTargetLabel(reply.targetType)} • {reply.targetTitle}
+                          <span className="rounded-full bg-red-500 px-3 py-0.5 font-semibold text-white">
+                            Saved Note 💌
                           </span>
                           <span className="text-[#8C4E5B]">
-                            {formatTimestamp(reply.createdAt)}
+                            {formatTimestamp(msg.createdAt)}
                           </span>
                         </div>
-                        <p className="font-hand mt-2.5 text-2xl leading-snug text-[#2D1219]">
-                          “{reply.message}”
+                        <p className="font-hand mt-3 text-2xl leading-snug text-[#2D1219]">
+                          “{msg.message}”
                         </p>
                       </div>
                     ))}
                   </div>
                 )}
               </div>
-            )}
-
-            {/* Emoji Reactions */}
-            {(activeTab === "all" || activeTab === "reactions") && (
-              <div className="rounded-3xl border border-red-200/80 bg-white/95 p-6 shadow-sm">
-                <h2 className="font-display text-2xl font-semibold text-[#2D1219]">
-                  Emoji Reactions ♥
-                </h2>
-                {filteredReactions.length === 0 ? (
-                  <p className="mt-3 rounded-2xl border border-dashed border-red-200 bg-red-50/30 p-5 text-center text-sm text-[#7E4855]">
-                    No emoji reactions recorded yet.
-                  </p>
-                ) : (
-                  <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-                    {filteredReactions.map((rx) => (
-                      <div
-                        key={rx.id}
-                        className="flex items-center justify-between gap-3 rounded-2xl border border-red-100 bg-red-50/30 px-4 py-3"
-                      >
-                        <div className="min-w-0">
-                          <div className="truncate text-xs font-semibold text-[#2D1219]">
-                            {rx.targetTitle}
-                          </div>
-                          <div className="text-[11px] text-[#7E4855]">
-                            {getTargetLabel(rx.targetType)} •{" "}
-                            {formatTimestamp(rx.createdAt)}
-                          </div>
-                        </div>
-                        <span className="text-2xl">{rx.emoji}</span>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-            )}
-
-            {/* Liked Photos, Reels & Feature Movie */}
-            {(activeTab === "all" || activeTab === "likes") && (
-              <div className="rounded-3xl border border-red-200/80 bg-white/95 p-6 shadow-sm">
-                <h2 className="font-display text-2xl font-semibold text-[#2D1219]">
-                  Liked Photos, Reels & Movie ❤️
-                </h2>
-                {totalLikes === 0 ? (
-                  <p className="mt-3 rounded-2xl border border-dashed border-red-200 bg-red-50/30 p-5 text-center text-sm text-[#7E4855]">
-                    No liked photos, reels, or movies yet.
-                  </p>
-                ) : (
-                  <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
-                    {lovedMovie && (
-                      <div className="flex items-center gap-3 rounded-2xl border-2 border-red-200 bg-red-50/50 p-2.5 sm:col-span-2">
-                        <img
-                          src={lovedMovie.poster}
-                          alt={lovedMovie.title}
-                          className="h-14 w-20 rounded-xl object-cover"
-                        />
-                        <div className="min-w-0">
-                          <span className="inline-flex items-center gap-1 text-[10px] font-bold text-red-600 uppercase">
-                            <Clapperboard className="h-3 w-3" />
-                            Feature Movie Loved ♥
-                          </span>
-                          <p className="truncate text-sm font-semibold text-[#2D1219]">
-                            {lovedMovie.title}
-                          </p>
-                          <p className="text-[11px] text-[#7E4855]">
-                            {formatTimestamp(lovedMovie.createdAt)}
-                          </p>
-                        </div>
-                      </div>
-                    )}
-
-                    {activity.likedPhotos.map((p) => (
-                      <div
-                        key={p.id}
-                        className="flex items-center gap-3 rounded-2xl border border-red-100 bg-red-50/30 p-2.5"
-                      >
-                        <img
-                          src={p.src}
-                          alt={p.title}
-                          className="h-14 w-14 rounded-xl object-cover"
-                        />
-                        <div className="min-w-0">
-                          <span className="text-[10px] font-bold text-red-500 uppercase">
-                            Photo ♥
-                          </span>
-                          <p className="truncate text-xs font-semibold text-[#2D1219]">
-                            {p.title}
-                          </p>
-                          <p className="text-[11px] text-[#7E4855]">
-                            {formatTimestamp(p.createdAt)}
-                          </p>
-                        </div>
-                      </div>
-                    ))}
-
-                    {likedOnlyReels.map((r) => (
-                      <div
-                        key={r.id}
-                        className="flex items-center gap-3 rounded-2xl border border-red-100 bg-red-50/30 p-2.5"
-                      >
-                        <img
-                          src={r.poster}
-                          alt={r.title}
-                          className="h-14 w-14 rounded-xl object-cover"
-                        />
-                        <div className="min-w-0">
-                          <span className="text-[10px] font-bold text-red-500 uppercase">
-                            Reel ♥
-                          </span>
-                          <p className="truncate text-xs font-semibold text-[#2D1219]">
-                            {r.title}
-                          </p>
-                          <p className="text-[11px] text-[#7E4855]">
-                            {formatTimestamp(r.createdAt)}
-                          </p>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-            )}
+            </div>
           </div>
 
           {/* Right Col: Journey Milestones & Explored Items */}
